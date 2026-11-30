@@ -1,6 +1,6 @@
 ---
-title: "Workload Identity Metadata"
-abbrev: "Workload Identity Metadata"
+title: "Workload Identity Attributes"
+abbrev: "Workload Identity Attributes"
 category: std
 
 docname: draft-heigh-wimse-workload-identity-metadata-latest
@@ -15,7 +15,7 @@ keyword:
  - workload identity
  - agent identity
  - identifier
- - metadata
+ - attributes
  - delegation
 venue:
   group: "Workload Identity in Multi System Environments"
@@ -60,15 +60,15 @@ informative:
 
 --- abstract
 
-This document specifies metadata attributes associated with a workload's identity that are used for
+This document specifies attributes associated with a workload's identity that are used for
 auditing, authorization, accounting, and other purposes. It profiles existing claims for group
 membership, roles, and entitlements, with delivery either in JWT-based Workload Identity Credentials
-or through an authenticated workload metadata endpoint. The endpoint supports metadata retrieval for
+or through an authenticated workload attribute endpoint. The endpoint supports attribute retrieval for
 workloads using JWT-based or X.509-based credentials and disclosure according to the caller's
-authorization. An optional JWT claim or X.509 certificate extension identifies the metadata
+authorization. An optional JWT claim or X.509 certificate extension identifies the attribute
 endpoint for the credential's subject.
 
-This document also defines the separation between identifier and metadata. It distinguishes workload
+This document also defines the separation between identifier and attributes. It distinguishes workload
 attributes and durable principal associations from per-request delegation and grants such as scopes,
 and states the requirements that make the separation sound, including identifier uniqueness.
 
@@ -79,7 +79,7 @@ jobs, serverless functions, and AI agents. Agentic use cases are discussed separ
 
 # Introduction {#intro}
 
-An identifier denotes a workload. Metadata describes it. These are different things with different
+An identifier denotes a workload. Attributes describe it. These are different things with different
 lifetimes, different authorities, and different exposure, and conflating them causes concrete harm.
 
 Deployments that need to authorize on a workload's group, role, or owner commonly encode those
@@ -96,13 +96,13 @@ format does not promise parseable semantics, attributes and identifiers have dif
 and the identifier is the most widely exposed field in the system.
 
 This document specifies the alternative. An identifier denotes the workload or workload instance
-selected by the deployment's identity model; attributes are carried as Workload Metadata rather than
-in its structure. This document profiles metadata carried in a JWT-based Workload Identity Credential,
-such as a WIMSE Workload Identity Token {{!WIMSE-CREDS=I-D.ietf-wimse-workload-creds}} or a JWT-SVID,
-or retrieved from an authenticated metadata endpoint. Both delivery methods use the same metadata
-model and bind attributes to the complete Workload Identifier. The endpoint also supports workloads
-authenticated using X.509 credentials, for which this document defines no in-band metadata encoding.
-Either credential format can carry a reference to the metadata endpoint.
+selected by the deployment's identity model; attributes are carried as Workload Attributes rather
+than in its structure. This document profiles attributes carried in a JWT-based Workload Identity
+Credential, such as a WIMSE Workload Identity Token {{!WIMSE-CREDS=I-D.ietf-wimse-workload-creds}}
+or a JWT-SVID, or retrieved from an authenticated attribute endpoint. Both delivery methods use the
+same attribute model and bind attributes to the complete Workload Identifier. The endpoint also
+supports workloads authenticated using X.509 credentials, for which this document defines no in-band
+attribute encoding. Either credential format can carry a reference to the attribute endpoint.
 
 Where suitable claims already exist, this document profiles them rather than defining new ones. Group,
 role, and entitlement claims are already registered {{!OAUTH-JWT=RFC9068}} with semantics drawn from SCIM
@@ -120,13 +120,14 @@ AI agents have the same needs, with additional considerations discussed in {{age
 
 In scope:
 
-* the separation between identifier and metadata, and requirements enforcing it;
-* metadata for workload group, role, and entitlements, and consideration of durable principal
+* the separation between identifier and attributes, and requirements enforcing it;
+* attributes for workload group, role, and entitlements, and consideration of durable principal
   associations;
-* how metadata is carried in JWT-based identity credentials or retrieved through an authenticated API;
+* how attributes are carried in JWT-based identity credentials or retrieved through an
+  authenticated API;
 * endpoint location, request and response formats, and authorization-dependent disclosure;
-* a JWT claim and an X.509 certificate extension for identifying the metadata endpoint;
-* metadata asserted by a credential issuer that exchanges credentials across trust domains;
+* a JWT claim and an X.509 certificate extension for identifying the attribute endpoint;
+* attributes asserted by a credential issuer that exchanges credentials across trust domains;
 * the identifier uniqueness requirements that the separation depends on.
 
 Out of scope:
@@ -134,9 +135,9 @@ Out of scope:
 * the identifier format itself, which is {{!WIMSE-IDENTIFIER=I-D.ietf-wimse-identifier}};
 * defining new workload authentication mechanisms or selecting a mandatory-to-implement
   authentication binding;
-* carrying metadata attributes themselves in X.509 credentials;
-* independently signed metadata responses and their forwarding to other parties;
-* how a relying party reaches an authorization decision from metadata;
+* carrying the attributes themselves in X.509 credentials;
+* independently signed attribute responses and their forwarding to other parties;
+* how a relying party reaches an authorization decision from attributes;
 * verification of the identity credentials, for which see
   {{Section 3 of WIMSE-CREDS}}, {{SPIFFE-JWT-SVID}}, and {{SPIFFE-X509-SVID}}.
 
@@ -152,14 +153,15 @@ A workload can have multiple concurrent instances. A Workload Identifier can ide
 workload or a particular instance, according to deployment policy; this document does not require a
 separate identifier for each process, replica, job, or invocation.
 
-Workload Metadata:
+Workload Attributes:
 : Attributes of the workload or workload instance denoted by a Workload Identifier, distinct from
-  that identifier, asserted for authorization, audit, accounting, and similar purposes.
+  that identifier, asserted for authorization, audit, accounting, and similar purposes. Workload
+  Attributes can change during the lifetime of the Workload Identifier they describe.
 
 Credential issuer:
 : The entity that issues a Workload Identity Credential, such as the Identity Server that issues a
   WIT ({{Section 5.1 of WIMSE-CREDS}}). It need not be the Issuer that assigns the Workload
-  Identifier, nor the entity that determines Workload Metadata.
+  Identifier, nor the entity that determines Workload Attributes.
 
 The Workload Identity Credentials discussed here include WIMSE Workload Identity Tokens (WITs) and
 Workload Identity Certificates (WICs), defined in {{WIMSE-CREDS}}, and SPIFFE
@@ -230,8 +232,8 @@ treated as the same service for authentication, authorization, and auditing, as 
 {{Section 4.2 of WIMSE-IDENTIFIER}}.
 
 A relying party SHOULD obtain the subject's group, role, or principal association from Workload
-Metadata rather than infer it from the identifier. If it is configured to obtain any of them from
-Workload Metadata, it MUST NOT infer that attribute from the identifier, even when the metadata is
+Attributes rather than infer it from the identifier. If it is configured to obtain any of them from
+Workload Attributes, it MUST NOT infer that attribute from the identifier, even when the attributes are
 unavailable. Permissions and scopes are addressed in {{permissions}}.
 
 An Issuer MAY use structured paths for administrative convenience, such as delegating naming
@@ -242,43 +244,44 @@ the part means, consistent with {{Section 7.6 of WIMSE-IDENTIFIER}}.
 
 ## Content of the Workload Identity Credential {#document-role}
 
-A Workload Identity Credential asserts a Workload Identifier and MAY assert Workload Metadata
-describing the workload or workload instance that identifier denotes. Metadata in a Workload
+A Workload Identity Credential asserts a Workload Identifier and MAY assert Workload Attributes
+describing the workload or workload instance that identifier denotes. Attributes in a Workload
 Identity Credential is asserted by the credential issuer and inherits the credential's signature,
 its validity period, and its trust path. That is what distinguishes it from an attribute the
 workload asserts about itself at the application layer.
 
-A Workload Identity Credential MAY also identify a metadata endpoint for its subject, using the
-JWT claim in {{metadata-uri-claim}} or the X.509 extension in {{sanuri-metadata}}. This reference
-locates an API; it does not itself carry the metadata returned by that API.
+A Workload Identity Credential MAY also identify an attribute endpoint for its subject, using the
+JWT claim in {{attribute-uri-claim}} or the X.509 extension in {{sanuri-attribute-endpoint}}. This
+reference locates an API; it does not itself carry the attributes returned by that API.
 
-## In-Band Metadata and API Retrieval {#in-band}
+## In-Band Attributes and API Retrieval {#in-band}
 
-Metadata in a JWT-based Workload Identity Credential reaches a relying party with the credential,
-avoiding a separate API call and a dependency on an available metadata service at decision time.
+Attributes in a JWT-based Workload Identity Credential reach a relying party with the credential,
+avoiding a separate API call and a dependency on an available attribute service at decision time.
 However, additional claims increase token size (token bloat), are transmitted whenever that token
 is presented, and reflect the attributes asserted at credential issuance. This document defines no
-encoding for carrying these metadata claims in X.509 credentials ({{x509}}).
+encoding for carrying these attribute claims in X.509 credentials ({{x509}}).
 
-Retrieval through the API in {{metadata-endpoint}} keeps metadata out of the credential, supports
+Retrieval through the API in {{attribute-endpoint}} keeps attributes out of the credential, supports
 X.509-based deployments, and lets the service disclose different claims to different authorized
 callers. Attributes can be updated without reissuing credentials. Retrieval adds a network request,
 latency, and an availability dependency, and its freshness depends on the service's data sources
-({{staleness}}). The service can obtain metadata from stored records or derive it from authoritative
-information; this document does not require a separate pre-provisioned record for every workload.
+({{staleness}}). The service can obtain attributes from stored records or derive them from
+authoritative information; this document does not require a separate pre-provisioned record for every
+workload.
 
 A deployment MAY use either method or both, for example carrying frequently used attributes in a
 JWT and retrieving additional attributes when needed. Claim semantics are independent of delivery;
 {{consistency}} addresses differences between the assertions a relying party receives.
 
-# Workload Metadata {#metadata}
+# Workload Attributes {#attributes}
 
 ## Reuse of Existing Claims {#reuse}
 
 This document does not define new claims for group, role, or permission where registered claims exist.
 {{Section 7.2.1 of OAUTH-JWT}} registers `groups`, `roles`, and `entitlements` in the JSON Web Token
 Claims registry, referring for their definitions to {{Section 4.1.2 of SCIM-CORE}}. A Workload Identity
-Credential or metadata endpoint response expressing a workload's group, role, or entitlements MUST
+Credential or attribute endpoint response expressing a workload's group, role, or entitlements MUST
 use those claims with the same meanings and value encodings.
 
 | Attribute | Claim | Source |
@@ -293,7 +296,7 @@ The subject is the workload.
 : {{Section 2.2.3.1 of OAUTH-JWT}} motivates these claims in terms of the resource owner, citing
   "resource owner memberships in roles and groups" and "entitlements assigned to the resource owner",
   and {{SCIM-CORE}} defines them as attributes of a SCIM `User`. This document applies them to the subject of
-  the Workload Identity Credential or metadata response, which is a workload or workload instance
+  the Workload Identity Credential or attribute response, which is a workload or workload instance
   rather than a person.
   The registrations themselves are subject-neutral, so no conflict arises, but a relying party MUST
   interpret these claims as describing the workload or workload instance denoted by `sub` and
@@ -302,16 +305,16 @@ The subject is the workload.
 Value encoding is not fully determined.
 : {{Section 8.7.1 of SCIM-CORE}} defines all three as multi-valued complex attributes whose elements
   carry `value`, `display`, `type`, and `primary` sub-attributes. They differ in content rather than
-  structure. {{SCIM-CORE}} specifies no vocabulary or syntax for `roles` and `entitlements`, expecting
-  a role value to be "a String or label representing a collection of entitlements". For `groups` it
-  defines canonical types "direct" and "indirect" and ties `value` and `$ref` to SCIM `Group`
-  resources, which have no counterpart here. {{Section 2.2.3.1 of OAUTH-JWT}} states that
+  structure. {{SCIM-CORE}} specifies no vocabulary or syntax for `roles` and `entitlements`,
+  expecting a role value to be "a String or label representing a collection of entitlements". For
+  `groups` it defines canonical types "direct" and "indirect" and ties `value` and `$ref` to SCIM
+  `Group` resources, which have no counterpart here. {{Section 2.2.3.1 of OAUTH-JWT}} states that
   authorization servers "SHOULD encode the corresponding claim values according to the guidance
   defined in" {{SCIM-CORE}} and points to an example in which `groups` is an array of objects, but
-  does not say whether an array of strings conforms. Until this is settled, credential issuers and metadata
-  services SHOULD encode all three claims as arrays of strings, and a relying party SHOULD accept an
-  array of objects bearing a `value` sub-attribute as equivalent to the array of those `value`
-  strings. See {{open-issues}} item 2.
+  does not say whether an array of strings conforms. Until this is settled, credential issuers and
+  attribute services SHOULD encode all three claims as arrays of strings, and a relying party SHOULD
+  accept an array of objects bearing a `value` sub-attribute as equivalent to the array of those
+  `value` strings. See {{open-issues}} item 2.
 
 Values are otherwise trust-domain specific, and this document defines no vocabulary. A relying party
 MUST treat an unrecognized value as conveying no authority rather than as a wildcard.
@@ -330,11 +333,11 @@ identifier. The credential identifies the workload, even when a separate authori
 describes a delegation relationship.
 
 Applying the distinction of {{permissions}}, per-request delegation belongs in the authorization
-context, such as an OAuth access token, rather than in Workload Metadata. {{OAUTH-TOKEN-EXCHANGE}} provides
-mechanisms for expressing delegation in tokens. The particular access-token claims depend on the
-applicable authorization profile; the AI agent profile is discussed in {{agentic}}.
+context, such as an OAuth access token, rather than in Workload Attributes. {{OAUTH-TOKEN-EXCHANGE}}
+provides mechanisms for expressing delegation in tokens. The particular access-token claims depend
+on the applicable authorization profile; the AI agent profile is discussed in {{agentic}}.
 
-Whether a durable principal association is an attribute worth asserting as Workload Metadata,
+Whether a durable principal association is an attribute worth asserting as Workload Attributes,
 and how it should be represented, remains open. This document defines no claim for that
 association; see {{open-issues}} item 1. Where the associated principal is a person, asserting it is
 subject to {{privacy}}.
@@ -347,7 +350,7 @@ distinguishes two cases and treats them differently, because they are not the sa
 Attributes of the subject, such as group, role, and coarse entitlements, describe what the workload
 is. They are relatively stable, they are meaningful independent of any particular relying party, and
 the credential issuer is plausibly authoritative for them. These belong in the Workload Identity
-Credential or a metadata endpoint response per {{reuse}}.
+Credential or an attribute endpoint response per {{reuse}}.
 
 Grants, such as scopes and fine-grained permissions, describe what the workload may do at a given
 resource at a given moment. They are relationship-specific, they change faster than an identity
@@ -359,16 +362,16 @@ resource-specific scopes or fine-grained permissions. Where a deployment carries
 party MUST NOT treat them as authoritative for an authorization decision, and MUST obtain authorization
 from its own policy or from an authorization server. {{capability}} gives the reasoning.
 
-The same distinction applies to API responses. Retrieving metadata does not itself grant the target
-workload permission to access a resource, and the caller's permission to retrieve metadata does not
+The same distinction applies to API responses. Retrieving attributes does not itself grant the target
+workload permission to access a resource, and the caller's permission to retrieve attributes does not
 confer authority to act as the target workload.
 
 ## Identifier Uniqueness {#uniqueness}
 
 The separation principle depends on the identifier unambiguously denoting its subject at the
 granularity selected by the deployment. Where workloads intended to be separately authorized,
-revoked, or attributed share an identifier, metadata cannot restore the distinction: a relying party
-cannot establish whether workload-specific metadata describes the caller or a co-tenant.
+revoked, or attributed share an identifier, attributes cannot restore the distinction: a relying party
+cannot establish whether workload-specific attributes describe the caller or a co-tenant.
 
 {{Section 4.3 of WIMSE-IDENTIFIER}} requires that issuers
 "MUST ensure uniqueness of all Workload Identifiers they assign"; and
@@ -378,7 +381,7 @@ be treated as the same workload for the purpose of authentication, authorization
 ({{Section 4.2 of WIMSE-IDENTIFIER}}). Replicas of a service can satisfy that condition;
 workloads requiring separate authorization or attribution do not satisfy it merely because they share
 an execution environment. If an identifier denotes a logical workload with multiple instances,
-metadata bound only to that identifier MUST describe that workload, rather than properties of one
+attributes bound only to that identifier MUST describe that workload, rather than properties of one
 particular instance that do not apply to the others.
 
 What none of these address is the case that makes the requirement hard to meet in practice:
@@ -401,7 +404,7 @@ workload.
 
 # Agentic Use Cases {#agentic}
 
-AI agents are workloads to which the metadata model in this document applies. An agent may run as a
+AI agents are workloads to which the attribute model in this document applies. An agent may run as a
 long-lived service, an ephemeral task, or multiple concurrent instances. Its group membership, roles,
 and entitlements describe the agent identified by the credential. Per-request delegation is a
 separate relationship, as discussed in {{principal}}.
@@ -431,37 +434,37 @@ Shared execution environments:
 exactly one WIMSE identifier. That requirement belongs to the agent framework; this document follows
 the general workload and instance identity model of {{WIMSE-IDENTIFIER}}.
 
-# Metadata and Endpoint References in Workload Identity Credentials {#carriage}
+# Attributes and Endpoint References in Workload Identity Credentials {#carriage}
 
 ## JWT-Based Credentials {#jwt}
 
-Metadata is carried as claims in the JWT {{!JWT=RFC7519}} claims set, using the claims in {{reuse}}. No new
-mechanism is required, and the rules for doing so are already established:
-{{Section 5.1.2 of WIMSE-CREDS}} permits additional claims in a WIT, requires that a
-recipient ignore claims it does not understand, discourages private claim names, and requires that
-claims used outside closed environments be registered with IANA. Because the claims in {{reuse}} are
-already registered, a Workload Identity Credential expressing workload group, role, or entitlements
+Attributes are carried as claims in the JWT {{!JWT=RFC7519}} claims set, using the claims in
+{{reuse}}. No new mechanism is required, and the rules for doing so are already established:
+{{Section 5.1.2 of WIMSE-CREDS}} permits additional claims in a WIT, requires that a recipient
+ignore claims it does not understand, discourages private claim names, and requires that claims used
+outside closed environments be registered with IANA. Because the claims in {{reuse}} are already
+registered, a Workload Identity Credential expressing workload group, role, or entitlements
 satisfies those rules without further action.
 
-### Metadata URI Claim {#metadata-uri-claim}
+### Attribute URI Claim {#attribute-uri-claim}
 
-This document defines the optional `metadata_uri` claim for JWT-based Workload Identity Credentials,
-including WITs. Its value MUST be a single JSON string containing the URI of a workload metadata
+This document defines the optional `attributes_uri` claim for JWT-based Workload Identity Credentials,
+including WITs. Its value MUST be a single JSON string containing the URI of a workload attribute
 API endpoint for the subject identified by the credential's `sub` claim. The URI MUST satisfy
 {{endpoint-uri}}. It identifies an API endpoint, not a complete request URI: the client adds the
-subject identifier as the `sub` query parameter according to {{metadata-request}}.
+subject identifier as the `sub` query parameter according to {{attribute-request}}.
 
 The claim is carried in the signed JWT claims set. A client MUST validate the credential according
 to its applicable profile before using this claim for endpoint selection ({{endpoint-location}}).
-The claim MAY appear whether or not the credential also carries metadata attributes. Its absence
-does not imply that metadata is unavailable; the other location mechanisms in {{endpoint-location}}
+The claim MAY appear whether or not the credential also carries Workload Attributes. Its absence
+does not imply that attributes are unavailable; the other location mechanisms in {{endpoint-location}}
 remain applicable. This document requests registration of the claim in {{iana-jwt}}.
 
-### Examples {#metadata-uri-examples}
+### Examples {#attribute-uri-examples}
 
 The following non-normative examples show Workload Identity Credentials for the reconciliation service
 that {{intro}} names with an attribute-bearing identifier. Its replicas share a workload identifier and
-the same workload metadata. In each example, the identifier is opaque and the attributes appear only
+the same Workload Attributes. In each example, the identifier is opaque and the attributes appear only
 as claims.
 
 A WIT, whose JOSE header carries `"typ": "wit+jwt"`:
@@ -470,7 +473,7 @@ A WIT, whose JOSE header carries `"typ": "wit+jwt"`:
 {
   "iss": "https://issuer.example.com",
   "sub": "wimse://example.com/workload/a7f3c1a24b904d61",
-  "metadata_uri": "https://metadata.example.net/workload-info",
+  "attributes_uri": "https://attributes.example.net/v1",
   "iat": 1757894400,
   "exp": 1757898000,
   "jti": "e1f0c7d2a9b34c58",
@@ -496,7 +499,7 @@ audience-restricted and carries no confirmation claim:
 {
   "sub": "spiffe://example.com/workload/a7f3c1a24b904d61",
   "aud": ["spiffe://example.com/service/ledger"],
-  "metadata_uri": "https://metadata.example.net/workload-info",
+  "attributes_uri": "https://attributes.example.net/v1",
   "iat": 1757894400,
   "exp": 1757898000,
   "groups": ["team-payments"],
@@ -505,21 +508,21 @@ audience-restricted and carries no confirmation claim:
 }
 ~~~
 
-The metadata is identical across these two examples. Two properties illustrate what the separation
+The attributes are identical across these two examples. Two properties illustrate what the separation
 buys. Reassigning the workload to another team
 changes `groups` and leaves `sub` untouched, so every existing grant and every historical audit record
 that named the workload remains valid and remains accurate. And a relying party that is not authorized to
 learn the workload's role can be issued a credential omitting `roles`, without changing the workload's
 identifier, because the identifier no longer carries it.
 
-Both examples also identify the same metadata endpoint. A client selecting that endpoint appends
+Both examples also identify the same attribute endpoint. A client selecting that endpoint appends
 the respective credential's complete `sub` value; it does not treat the two identifier schemes as
 interchangeable.
 
 ## X.509-Based Credentials {#x509}
 
 X.509 certificates have no JWT claims set. This document defines an extension for locating a
-metadata endpoint, but no encoding for carrying the metadata attributes themselves in X.509
+attribute endpoint, but no encoding for carrying the attributes themselves in X.509
 credentials.
 
 {{Section 6.1 of WIMSE-CREDS}} defines the Workload Identity Certificate, which carries the Workload
@@ -527,46 +530,46 @@ Identifier in a single URI SubjectAltName. Attributes cannot be carried in a sec
 {{Section 4 of WIMSE-CREDS}} requires that additional correlation "MUST NOT be encoded as a second
 workload identifier in the same WIT or WIC". For an X.509-SVID the constraint is stronger still:
 {{SPIFFE-X509-SVID}} requires a validator to reject any certificate bearing more than one URI SAN,
-whatever its contents. Metadata must go somewhere a relying party will not mistake for an identifier.
+whatever its contents. Attributes must go somewhere a relying party will not mistake for an identifier.
 
-### SubjectAltName URI Metadata Extension {#sanuri-metadata}
+### SubjectAltName URI Attribute Endpoint Extension {#sanuri-attribute-endpoint}
 
-An X.509-based Workload Identity Credential MAY contain the SubjectAltName URI Metadata extension
-defined below. The extension identifies a workload metadata API endpoint for the workload denoted
-by the certificate's single URI SubjectAltName. It is a separate certificate extension, not an
-additional SubjectAltName entry, and does not change the Workload Identifier.
+An X.509-based Workload Identity Credential MAY contain the SubjectAltName URI Attribute Endpoint
+extension defined below. The extension identifies a workload attribute API endpoint for the workload
+denoted by the certificate's single URI SubjectAltName. It is a separate certificate extension, not
+an additional SubjectAltName entry, and does not change the Workload Identifier.
 
-The extension MUST be non-critical, so clients that do not support metadata retrieval can ignore it
+The extension MUST be non-critical, so clients that do not support attribute retrieval can ignore it
 under the processing rules in {{Section 4.2 of !PKIX=RFC5280}}. The following ASN.1 uses the
 `EXTENSION` information object class defined in {{!PKIX-ASN1=RFC5912}}:
 
 ~~~ asn.1
--- Metadata for the SubjectAltName URI Certificate Extension
+-- SubjectAltName URI Attribute Endpoint Certificate Extension
 
-ext-SANURImetadata EXTENSION ::= {
-  SYNTAX MetadataURI
-  IDENTIFIED BY id-pe-sanuri-metadata }
+ext-SANURIattributeEndpoint EXTENSION ::= {
+  SYNTAX AttributeEndpointURI
+  IDENTIFIED BY id-pe-sanuri-attribute-endpoint }
 
--- Metadata for the SubjectAltName URI Certificate Extension OID
+-- SubjectAltName URI Attribute Endpoint Certificate Extension OID
 
-id-pe-sanuri-metadata OBJECT IDENTIFIER ::=
+id-pe-sanuri-attribute-endpoint OBJECT IDENTIFIER ::=
   { iso(1) identified-organization(3) dod(6) internet(1)
     security(5) mechanisms(5) pkix(7) id-pe(1) TBD }
 
--- Metadata for the SubjectAltName URI Extension Syntax
+-- SubjectAltName URI Attribute Endpoint Extension Syntax
 
-MetadataURI ::= IA5String
--- Contains the URI of the workload metadata API endpoint
+AttributeEndpointURI ::= IA5String
+-- Contains the URI of the workload attribute API endpoint
 ~~~
 
-The `extnValue` OCTET STRING contains the DER encoding of `MetadataURI`, as required by {{PKIX}}.
-The value MUST contain a single URI satisfying {{endpoint-uri}}. The URI is represented using
+The `extnValue` OCTET STRING contains the DER encoding of `AttributeEndpointURI`, as required by
+{{PKIX}}. The value MUST contain a single URI satisfying {{endpoint-uri}}. The URI is represented using
 ASCII characters, as required by `IA5String`. The OID allocation is requested in {{iana-x509}};
 `TBD` is a placeholder for that allocation.
 
 A client MUST validate the credential according to its applicable profile before using this
 extension for endpoint selection. The client uses the complete workload URI SAN value as the `sub`
-query parameter according to {{metadata-request}}. The extension applies only to the subject of
+query parameter according to {{attribute-request}}. The extension applies only to the subject of
 the certificate containing it; it is not inherited from a CA certificate. This document defines no
 mapping for certificates containing multiple URI SAN values.
 
@@ -583,65 +586,65 @@ X509v3 Extended Key Usage:
     TLS Web Server Authentication, TLS Web Client Authentication
 X509v3 Subject Alternative Name: critical
     URI:spiffe://example.com/workload/a7f3c1a24b904d61
-SubjectAltName URI Metadata:
-    https://metadata.example.net/workload-info
+SubjectAltName URI Attribute Endpoint:
+    https://attributes.example.net/v1
 ~~~
 
-After authenticating the workload using this certificate, a relying party can request metadata for
-the complete URI SAN value from the endpoint in {{metadata-endpoint}}. It authenticates the metadata
+After authenticating the workload using this certificate, a relying party can request attributes for
+the complete URI SAN value from the endpoint in {{attribute-endpoint}}. It authenticates the attribute
 request using its own workload credentials. A certificate without this extension can still be used
 with an endpoint located through trusted configuration or the default URI in {{endpoint-location}}.
 
-# Workload Metadata Endpoint {#metadata-endpoint}
+# Workload Attribute Endpoint {#attribute-endpoint}
 
-The workload metadata endpoint is an HTTPS API that returns claims about a workload or workload
+The workload attribute endpoint is an HTTPS API that returns claims about a workload or workload
 instance. The caller and the subject of the query are distinct roles: for example, workload B can
-authenticate to the endpoint to retrieve metadata about workload A. The service authenticates B and
-authorizes B's access to A's metadata. A caller MAY also request its own metadata, subject to the
+authenticate to the endpoint to retrieve attributes about workload A. The service authenticates B and
+authorizes B's access to A's attributes. A caller MAY also request its own attributes, subject to the
 same authorization checks.
 
-The metadata service can be operated by a credential issuer or by a separate authority trusted to
-provide metadata for the relevant workloads and claims. Knowledge of a Workload Identifier, or
-possession of another workload's public credential, does not grant access to its metadata.
+The attribute service can be operated by a credential issuer or by a separate authority trusted to
+provide attributes for the relevant workloads and claims. Knowledge of a Workload Identifier, or
+possession of another workload's public credential, does not grant access to its attributes.
 
 ## Endpoint Location and Trust {#endpoint-location}
 
-A client MUST select a metadata endpoint for the requested subject in the following order:
+A client MUST select an attribute endpoint for the requested subject in the following order:
 
 1. An endpoint URI explicitly configured out of band for that subject or its namespace.
 2. The endpoint URI carried in a validated Workload Identity Credential for that subject, using
-   `metadata_uri` ({{metadata-uri-claim}}) or the SubjectAltName URI Metadata extension
-   ({{sanuri-metadata}}).
+   `attributes_uri` ({{attribute-uri-claim}}) or the SubjectAltName URI Attribute Endpoint extension
+   ({{sanuri-attribute-endpoint}}).
 3. The default URI described below, when the conditions for its use are satisfied.
 
 Credential validation precedes use of a credential-carried URI. When using such a URI, the subject
 used in the request MUST be the complete Workload Identifier from that credential. Considerations
-about the credential issuer's authority to nominate a metadata service are discussed in
+about the credential issuer's authority to nominate an attribute service are discussed in
 {{credential-uri-security}}.
 
-A deployment or trust domain MAY configure its workload metadata endpoint URI out of band. This
+A deployment or trust domain MAY configure its workload attribute endpoint URI out of band. This
 configuration MUST be obtained through a trusted mechanism and MUST associate the endpoint with the
 Workload Identifier namespaces and claims for which it is authoritative. The endpoint can use a
-different host from the trust domain, for example `https://metadata.example.net/workload-info`.
+different host from the trust domain, for example `https://attributes.example.net/v1`.
 An explicitly configured URI takes precedence over both a credential-carried URI and the default URI.
 A credential-carried URI can likewise identify an endpoint on a different host from the trust domain.
 
 In the absence of both an explicitly configured URI and a URI in the validated credential being
 used, a client MAY use the following default URI when the trust domain is a valid fully qualified
-DNS name and deployment policy trusts that domain's HTTPS service to provide the requested workload
-metadata:
+DNS name and deployment policy trusts that domain's HTTPS service to provide the requested Workload
+Attributes:
 
 ~~~
-https://<trust-domain>/.well-known/workload-metadata
+https://<trust-domain>/.well-known/workload-attributes
 ~~~
 
 The well-known URI uses HTTPS on its default port and follows {{!WELL-KNOWN=RFC8615}}. The client's
 trust configuration MUST authorize this mapping before the client contacts the endpoint or presents
-credentials. DNS resolution or a valid TLS certificate alone does not establish authority to assert workload
-metadata. Where a trust domain is not a valid fully qualified DNS name, or this default mapping is
-not trusted, a client without an explicitly configured or credential-carried URI MUST treat the
-endpoint as unavailable. It MUST NOT derive an endpoint from the workload path or an unvalidated
-credential.
+credentials. DNS resolution or a valid TLS certificate alone does not establish authority to assert
+Workload Attributes. Where a trust domain is not a valid fully qualified DNS name, or this default
+mapping is not trusted, a client without an explicitly configured or credential-carried URI MUST
+treat the endpoint as unavailable. It MUST NOT derive an endpoint from the workload path or an
+unvalidated credential.
 
 A selected endpoint that is invalid, disallowed by local policy, or unavailable MUST NOT cause
 automatic fallback to a lower-precedence location mechanism. If multiple validated credentials for
@@ -658,17 +661,17 @@ them using the complete identifier in the request.
 Endpoint URIs, whether configured out of band or carried in a credential, MUST be absolute HTTPS
 URIs without user information or a fragment. They MAY contain fixed query parameters, but MUST NOT
 contain a `sub` parameter; the client adds that parameter for each request as described in
-{{metadata-request}}. An endpoint URI MUST NOT contain credentials or other secrets.
+{{attribute-request}}. An endpoint URI MUST NOT contain credentials or other secrets.
 
 Clients MUST authenticate the server using the configured trust anchors and expected server
 identity for the endpoint. Clients MUST NOT automatically follow redirects. An alternative
 endpoint requires updated trusted configuration or a newly validated credential, subject to the
 precedence rules in {{endpoint-location}}.
 
-## Authentication and Authorization {#metadata-auth}
+## Authentication and Authorization {#attribute-auth}
 
 The endpoint MUST authenticate the caller using WIMSE workload authentication before returning
-metadata. This document does not select a mandatory authentication binding. Deployments can use
+attributes. This document does not select a mandatory authentication binding. Deployments can use
 mutual TLS {{?WIMSE-MTLS=I-D.ietf-wimse-mutual-tls}}, HTTP Message Signatures
 {{?WIMSE-HTTPSIG=I-D.ietf-wimse-http-signature}}, or a WIT with a Workload Proof Token
 {{?WIMSE-WPT=I-D.ietf-wimse-wpt}}, according to deployment configuration.
@@ -677,9 +680,9 @@ The service MUST authorize disclosure for the authenticated caller, the requeste
 each claim it returns. The same request from different callers MAY return different subsets of claims.
 The authorization policy and any grouping of claims into access levels are deployment-specific.
 
-## Metadata Request {#metadata-request}
+## Attribute Request {#attribute-request}
 
-A client retrieves metadata using HTTP GET as defined in {{Section 9.3.1 of !HTTP=RFC9110}}. The
+A client retrieves attributes using HTTP GET as defined in {{Section 9.3.1 of !HTTP=RFC9110}}. The
 request MUST contain exactly one query parameter named `sub`, whose value is the complete Workload
 Identifier of the subject. The client MUST percent-encode the value as a URI query parameter using
 {{!URI=RFC3986}}. Only unreserved characters can remain unencoded in the value; percent signs already
@@ -693,25 +696,25 @@ target. The caller is authenticated using the configured WIMSE binding; authenti
 headers, if any, are omitted from this example.
 
 ~~~ http-message
-GET /.well-known/workload-metadata?sub=wimse%3A%2F%2Fexample.com%2Fworkload%2Fa7f3c1a24b904d61 HTTP/1.1
+GET /.well-known/workload-attributes?sub=wimse%3A%2F%2Fexample.com%2Fworkload%2Fa7f3c1a24b904d61 HTTP/1.1
 Host: example.com
 Accept: application/json
 ~~~
 
-If the client instead selects `https://metadata.example.net/workload-info` from the WIT example in
+If the client instead selects `https://attributes.example.net/v1` from the WIT example in
 {{jwt}}, its request uses the same subject parameter at that endpoint:
 
 ~~~ http-message
-GET /workload-info?sub=wimse%3A%2F%2Fexample.com%2Fworkload%2Fa7f3c1a24b904d61 HTTP/1.1
-Host: metadata.example.net
+GET /v1?sub=wimse%3A%2F%2Fexample.com%2Fworkload%2Fa7f3c1a24b904d61 HTTP/1.1
+Host: attributes.example.net
 Accept: application/json
 ~~~
 
-## Metadata Response {#metadata-response}
+## Attribute Response {#attribute-response}
 
 A successful response MUST use status code 200 and media type `application/json`. The response body
 MUST be a UTF-8 JSON object {{!JSON=RFC8259}}, with claims directly at the top level and no wrapping
-metadata object. Claim values retain their defined types, including arrays and objects where
+attribute object. Claim values retain their defined types, including arrays and objects where
 applicable. Member names MUST be unique. The response MUST contain a string-valued `sub` exactly
 equal to the complete identifier recovered from the request, using case-sensitive string comparison.
 The client MUST verify this equality and MUST NOT use a response with a missing, invalid, or mismatched `sub`.
@@ -757,17 +760,17 @@ response is protected by the authenticated HTTPS exchange; it is not a signed as
 forwarding to another party and is not evidence that the subject participated in this exchange.
 The relying party authenticates the subject separately when its application requires that proof.
 
-## Errors and Caching {#metadata-errors}
+## Errors and Caching {#attribute-errors}
 
 Authentication failures are handled according to the selected WIMSE authentication binding. For
 authenticated requests, the endpoint uses HTTP status codes as follows:
 
 * 400 (Bad Request) for a missing, repeated, or invalid `sub` parameter;
-* 403 (Forbidden) when the caller is not authorized to use the metadata endpoint at all;
+* 403 (Forbidden) when the caller is not authorized to use the attribute endpoint at all;
 * 404 (Not Found) when the subject is unknown or the caller is not authorized to learn whether it
   exists. These cases MUST NOT be distinguished in the response status or body;
 * 503 (Service Unavailable) when a temporary failure prevents the service from obtaining the
-  metadata needed to process the request.
+  attributes needed to process the request.
 
 Errors MUST NOT disclose withheld claims. Implementations SHOULD also avoid revealing subject
 existence through differences in response timing. Other HTTP errors retain their meanings in
@@ -775,14 +778,14 @@ existence through differences in response timing. Other HTTP errors retain their
 
 All HTTP responses from this endpoint, including errors, MUST include `Cache-Control: no-store`
 ({{Section 5.2.2.5 of !HTTP-CACHING=RFC9111}}). In addition to HTTP cache handling, clients MUST NOT
-use retrieved metadata for any authorization decision other than the one for which it was obtained.
+use retrieved attributes for any authorization decision other than the one for which it was obtained.
 This does not preclude retaining records for audit purposes, subject to {{privacy}}.
 
 # Consistency Across Delivery Methods {#consistency}
 
-Claims have the same semantics whether carried in a JWT or returned by the metadata endpoint. The
+Claims have the same semantics whether carried in a JWT or returned by the attribute endpoint. The
 same subject can have different disclosed claim subsets in different credentials and API responses.
-That an X.509 credential carries no metadata does not mean JWTs or API responses for the same
+That an X.509 credential carries no attributes does not mean JWTs or API responses for the same
 subject must omit it. Different values can also reflect changes since a credential was issued.
 
 A relying party using more than one source MUST apply an explicit policy identifying the trusted
@@ -791,28 +794,28 @@ an API response overrides a credential solely because it was received later, or 
 values from different assertions to obtain a more permissive result. Where conflicting assertions
 cannot be resolved by that policy, the relying party MUST NOT use the conflicting claim to grant
 access. Omission does not resolve a conflict or revoke a previously asserted value; nor does it make
-an older value sufficiently fresh for the current decision. If required metadata cannot be obtained
-from an acceptable source, access depending on that metadata MUST NOT be granted.
+an older value sufficiently fresh for the current decision. If required attributes cannot be obtained
+from an acceptable source, access depending on those attributes MUST NOT be granted.
 
-# Metadata Across Credential Exchange {#exchange}
+# Attributes Across Credential Exchange {#exchange}
 
 A credential issuer can accept a Workload Identity Credential issued in another trust domain and
 issue its own in exchange, for example a cross-platform authentication service that exchanges a
 platform-provided X.509 credential for a credential in its own trust domain. For JWT-based
 credentials, {{OAUTH-TOKEN-EXCHANGE}} defines one protocol for such an exchange.
 
-The exchanging credential issuer MAY obtain metadata from the other trust domain, either from the
-presented credential or from that trust domain's metadata endpoint. According to its own policy,
-it MAY assert all, some, or none of that metadata, add claims, or modify values. It MAY make the
-result available in a JWT-based credential it issues ({{jwt}}), through its own metadata endpoint,
+The exchanging credential issuer MAY obtain attributes from the other trust domain, either from the
+presented credential or from that trust domain's attribute endpoint. According to its own policy,
+it MAY assert all, some, or none of those attributes, add claims, or modify values. It MAY make the
+result available in a JWT-based credential it issues ({{jwt}}), through its own attribute endpoint,
 or both.
 
-Whatever its origin, metadata the exchanging credential issuer asserts is its own assertion and
+Whatever their origin, attributes the exchanging credential issuer asserts are its own assertion and
 carries its authority, not the other trust domain's ({{document-role}}). A relying party evaluates
 it according to the trust it places in the exchanging credential issuer, under the source-selection
 rules in {{consistency}}; it cannot infer what the other trust domain asserted. The exchanging
 credential issuer accordingly takes on the obligations of a credential issuer in {{issuance}} and,
-where it operates a metadata endpoint, those of a metadata service in {{metadata-security}}.
+where it operates an attribute endpoint, those of an attribute service in {{attribute-security}}.
 
 # Relationship to Other Work {#relationship}
 
@@ -830,15 +833,15 @@ drafts it neighbors.
 {{WIMSE-CREDS}}:
 : Normative. Defines the WIT and WIC used to authenticate workloads, fixes `sub` in a WIT as the
   Workload Identifier, and sets the rules for adding claims to a WIT that {{jwt}} profiles. Workloads
-  authenticated using either credential format can be subjects of metadata retrieval.
+  authenticated using either credential format can be subjects of attribute retrieval.
 
 {{WIMSE-MTLS}}, {{WIMSE-HTTPSIG}}, and {{WIMSE-WPT}}:
-: Describe WIMSE authentication bindings that deployments can use for the metadata endpoint.
-  {{metadata-auth}} leaves the selection of a binding to deployment configuration.
+: Describe WIMSE authentication bindings that deployments can use for the attribute endpoint.
+  {{attribute-auth}} leaves the selection of a binding to deployment configuration.
 
 {{WIMSE-AIMS}}:
 : The WIMSE framework for AI agent identity. It establishes identifier and OAuth authorization
-  requirements for agents participating in that framework. This document defines metadata for
+  requirements for agents participating in that framework. This document defines attributes for
   workloads generally, including those agents; {{agentic}} describes the relationship without
   imposing the agent framework on other workloads.
 
@@ -846,23 +849,23 @@ drafts it neighbors.
 
 ## Dependence on Identifier Uniqueness {#binding}
 
-Metadata is bound to its subject through the identifier asserted in the credential or API response,
-so the reasoning here rests on {{uniqueness}}. Sharing an identifier among workloads or instances
-that require distinct identities does two kinds of damage. Metadata can describe a different subject from the
-caller, and grants made to the shared identifier can accrue to all its holders. Instances
-intentionally sharing a workload identity are treated as the same subject; metadata bound only to
-that identifier cannot distinguish them for authorization or attribution.
+Attributes are bound to their subject through the identifier asserted in the credential or API
+response, so the reasoning here rests on {{uniqueness}}. Sharing an identifier among workloads or
+instances that require distinct identities does two kinds of damage. Attributes can describe a
+different subject from the caller, and grants made to the shared identifier can accrue to all its
+holders. Instances intentionally sharing a workload identity are treated as the same subject;
+attributes bound only to that identifier cannot distinguish them for authorization or attribution.
 
 ## Strength of the Issuance Decision {#issuance}
 
-A credential issuer asserting metadata is making a claim it must be competent to make. If it
+A credential issuer asserting attributes is making a claim it must be competent to make. If it
 distinguishes workloads, or determines their group and role, on properties the workload controls (a
 self-reported name, a command-line argument, a writable filesystem path, an executable name it can
 choose), then any workload able to reach the credential issuer can obtain another workload's
-identifier and metadata. This converts a shared-identifier problem into an impersonation problem,
+identifier and attributes. This converts a shared-identifier problem into an impersonation problem,
 which is worse, because the audit record then positively names the wrong workload.
 
-A credential issuer MUST NOT determine a Workload Identifier or Workload Metadata solely from
+A credential issuer MUST NOT determine a Workload Identifier or Workload Attributes solely from
 properties the requesting workload self-reports. Beyond that, credential issuers SHOULD determine
 both from properties the workload cannot alter within its own privilege level. This document does
 not define what qualifies, since the available properties depend on the platform and range from
@@ -880,36 +883,36 @@ A deployer can place a workload only in execution environments the platform auth
 access. The namespace a pod runs in, the project a cloud workload is deployed to, and the identity
 pool from which it obtains a credential are all properties the platform assigns and the workload
 cannot self-report. A credential issuer MAY use such properties as selectors from which to derive
-Workload Metadata. Where a property is shared across workloads, it MUST NOT be the sole input to
-identifier determination ({{uniqueness}}); it MAY inform which metadata the credential issuer
+Workload Attributes. Where a property is shared across workloads, it MUST NOT be the sole input to
+identifier determination ({{uniqueness}}); it MAY inform which attributes the credential issuer
 asserts for workloads that share the environment.
 
 For finer granularity within a shared environment, platform-assigned execution environment
 credentials (such as IAM execution roles, managed identities, or service accounts) can
 distinguish individual workloads. A credential issuer MAY use such a credential as a selector for
-metadata derivation; any use of its subject as a Workload Identifier MUST satisfy {{uniqueness}}.
+attribute derivation; any use of its subject as a Workload Identifier MUST satisfy {{uniqueness}}.
 Deployments SHOULD confirm that the privilege required to assign such a credential exceeds the
 privilege required to deploy the workload.
 
-## Metadata Service Authority and Request Protection {#metadata-security}
+## Attribute Service Authority and Request Protection {#attribute-security}
 
-A metadata service MUST obtain authorization-relevant attributes from sources it is trusted to use
+An attribute service MUST obtain authorization-relevant attributes from sources it is trusted to use
 for the subject and claims concerned. It MUST NOT accept claims solely on the basis that a caller
 or the subject workload self-reports them. The considerations about writable deployment records and
-metadata derivation in {{issuance}} apply equally to metadata services. An authenticated response
+attribute derivation in {{issuance}} apply equally to attribute services. An authenticated response
 establishes which service supplied the claims; it does not by itself establish that the service is
 authoritative for them. Clients MUST apply the authority and source-selection policy in
-{{consistency}} and verify the response subject in {{metadata-response}} before using returned claims.
+{{consistency}} and verify the response subject in {{attribute-response}} before using returned claims.
 
 The target identifier in a request is a lookup key, not a URI to fetch. A service MUST NOT
-dereference that identifier to obtain metadata without a separately trusted configuration for the
+dereference that identifier to obtain attributes without a separately trusted configuration for the
 source. Clients and services SHOULD apply network access restrictions appropriate to their
-deployment to prevent metadata lookups from becoming a means of making requests to unintended
+deployment to prevent attribute lookups from becoming a means of making requests to unintended
 destinations. The configured endpoint precedence and redirect restrictions in {{endpoint-location}}
 also prevent disclosure of credentials or query subjects to untrusted endpoints.
 
 The WIMSE authentication binding and HTTPS transport MUST together protect the association between
-the authenticated caller and the actual metadata request, including its method and target with the
+the authenticated caller and the actual attribute request, including its method and target with the
 `sub` query parameter. When an intermediary terminates authentication, the service MUST rely only on
 a trusted binding of the original caller to that request. Forwarding an unauthenticated caller-identity
 header is not such a binding. Rate limits and request-size limits SHOULD be applied to reduce enumeration and
@@ -917,15 +920,15 @@ denial-of-service risks.
 
 ## Credential-Carried Endpoint References {#credential-uri-security}
 
-A validated credential authenticates the issuer's statement about the metadata endpoint for its
+A validated credential authenticates the issuer's statement about the attribute endpoint for its
 subject. Trust in an issuer for workload authentication does not by itself establish that the issuer
-is competent to nominate a metadata service. Deployment policy can distinguish these roles and
+is competent to nominate an attribute service. Deployment policy can distinguish these roles and
 determine which issuers can nominate sources for particular subjects and claims. An endpoint
 reference in one credential does not establish the service's authority for an entire trust domain.
 
-The credential's signature protects the endpoint reference, not the metadata subsequently returned
+The credential's signature protects the endpoint reference, not the attributes subsequently returned
 by the service. The latter is protected by the authenticated HTTPS exchange and evaluated under the
-authority and freshness policy in {{consistency}}. The credential issuer and metadata service can
+authority and freshness policy in {{consistency}}. The credential issuer and attribute service can
 be different entities; a reference does not make the API response an assertion signed by the
 credential issuer.
 
@@ -937,14 +940,14 @@ present its own authentication material to any host named in that credential. Th
 restrictions in {{endpoint-uri}} complement these controls.
 
 An endpoint reference remains visible to recipients of the credential and can expose deployment
-structure, even when the metadata service restricts access to the attributes. Changing a reference
-requires credential reissuance, whereas the metadata at that endpoint can change independently.
+structure, even when the attribute service restricts access to the attributes. Changing a reference
+requires credential reissuance, whereas the attributes at that endpoint can change independently.
 Deployments can keep an old endpoint available while credentials referring to it remain valid or
 use an out-of-band override to direct clients to a replacement.
 
 ## Workload Identity Credentials as Capabilities {#capability}
 
-Metadata that expresses authority converts an identity credential into a capability. Three consequences
+Attributes that express authority convert an identity credential into a capability. Three consequences
 motivate {{permissions}}. They hold whether or not the credential is a bearer token: a WIT is bound
 to the workload's key and cannot be used as one ({{Section 5.1 of WIMSE-CREDS}}), while a JWT-SVID
 is presented as one {{SPIFFE-JWT-SVID}}.
@@ -966,16 +969,16 @@ Blast radius:
 
 ## Attribute Staleness {#staleness}
 
-In-band metadata reflects the assertions made at credential issuance. A still-valid credential can
+In-band attributes reflect the assertions made at credential issuance. A still-valid credential can
 therefore carry an attribute that has since changed. Deployments requiring fresher attributes can
-use shorter credential lifetimes or require retrieval from the metadata endpoint for the relevant
-claims. Retrieval avoids waiting for credential renewal, but a metadata service can itself depend
+use shorter credential lifetimes or require retrieval from the attribute endpoint for the relevant
+claims. Retrieval avoids waiting for credential renewal, but an attribute service can itself depend
 on delayed or replicated data sources; `no-store` does not guarantee real-time updates at those
 sources.
 
 Deployments MUST establish acceptable freshness for claims used in authorization and MUST NOT use
 data known to exceed those limits. If policy requires an API lookup and that lookup fails, the
-relying party MUST NOT silently fall back to older in-band metadata. The source-selection and
+relying party MUST NOT silently fall back to older in-band attributes. The source-selection and
 conflict rules in {{consistency}} apply even when both the credential and endpoint response are
 authentic. Retrieval does not renew, revoke, or establish the validity of a Workload Identity
 Credential.
@@ -983,7 +986,7 @@ Credential.
 # Privacy Considerations {#privacy}
 
 Asserting an associated human principal per {{principal}} can disclose a person's identifier to
-relying parties and their audit systems. Credential issuers and metadata services SHOULD disclose
+relying parties and their audit systems. Credential issuers and attribute services SHOULD disclose
 such associations only to parties that require them and SHOULD prefer opaque pseudonymous
 identifiers to directly identifying values such as email addresses.
 
@@ -991,16 +994,16 @@ In-band attributes are exposed to each relying party to which the credential is 
 JWT-SVID can be narrowed by audience restriction, and {{SPIFFE-JWT-SVID}} recommends a single narrowly
 scoped `aud` value. A WIT has no `aud` claim, so issuing different WITs does not itself enforce
 recipient-specific disclosure. Deployments SHOULD omit sensitive attributes from credentials shared
-across relying parties and use the metadata endpoint's authorization-dependent disclosure where
+across relying parties and use the attribute endpoint's authorization-dependent disclosure where
 appropriate. This consideration also applies to organizational information such as group membership
 and roles.
 
-API retrieval reveals the queried workload identifier to the metadata service, allowing it to
+API retrieval reveals the queried workload identifier to the attribute service, allowing it to
 observe which callers are interested in which workloads. With GET, identifiers also appear in
 request URIs and can be retained in access logs by clients, servers, and intermediaries. Deployments
 SHOULD minimize and protect such logs, including audit records of returned claims. HTTPS protects
 the exchange in transit but does not conceal its contents from its endpoints or TLS-terminating
-intermediaries. The subject-existence protections and `no-store` requirement in {{metadata-errors}}
+intermediaries. The subject-existence protections and `no-store` requirement in {{attribute-errors}}
 limit additional disclosure through errors and caches.
 
 # IANA Considerations
@@ -1011,16 +1014,16 @@ This document requests registration of the following entry in the "JSON Web Toke
 established by {{JWT}}:
 
 Claim Name:
-: `metadata_uri`
+: `attributes_uri`
 
 Claim Description:
-: Workload metadata API endpoint URI for the subject identified by the token.
+: Workload attribute API endpoint URI for the subject identified by the token.
 
 Change Controller:
 : IETF
 
 Reference:
-: {{metadata-uri-claim}} of this document
+: {{attribute-uri-claim}} of this document
 
 ## X.509 Certificate Extension Registration {#iana-x509}
 
@@ -1029,9 +1032,9 @@ Extension" registry, under the `id-pe` arc (`1.3.6.1.5.5.7.1`):
 
 | Decimal | Description | Reference |
 |---|---|---|
-| TBD | id-pe-sanuri-metadata | {{sanuri-metadata}} of this document |
+| TBD | id-pe-sanuri-attribute-endpoint | {{sanuri-attribute-endpoint}} of this document |
 
-The allocated value replaces `TBD` in the ASN.1 definition in {{sanuri-metadata}}.
+The allocated value replaces `TBD` in the ASN.1 definition in {{sanuri-attribute-endpoint}}.
 
 ## Well-Known URI Registration
 
@@ -1039,13 +1042,13 @@ This document requests registration of the following entry in the "Well-Known UR
 established by {{WELL-KNOWN}}:
 
 URI suffix:
-: `workload-metadata`
+: `workload-attributes`
 
 Change controller:
 : IETF
 
 Specification document(s):
-: {{metadata-endpoint}} of this document
+: {{attribute-endpoint}} of this document
 
 Status:
 : permanent
@@ -1057,8 +1060,8 @@ Status:
 
 To be resolved with the working group, and removed before publication.
 
-1. **Whether a durable principal association belongs in Workload Metadata
-   ({{principal}}).** Per-request delegation is separate from workload metadata. What remains is
+1. **Whether a durable principal association belongs in Workload Attributes
+   ({{principal}}).** Per-request delegation is separate from Workload Attributes. What remains is
    whether ownership or operational associations with a person, organization, or another workload
    are attributes worth asserting, how to distinguish those relationships, and whether
    they justify new registered claims. Associations with people also require the privacy analysis in
@@ -1070,12 +1073,30 @@ To be resolved with the working group, and removed before publication.
    the object form {{OAUTH-JWT}} points to, and is in tension with the requirement in {{reuse}} to
    use the same value encodings as the registered claims. It needs either confirming or replacing,
    and the question may be better raised against {{OAUTH-JWT}} than answered here.
-3. **Independently signed metadata responses.** The API response is currently protected by the
+3. **Independently signed attribute responses.** The API response is currently protected by the
    authenticated HTTPS exchange. A separately signed object would need rules for issuer trust,
    subject binding, audience, lifetime, replay, and use by parties other than the original caller.
-4. **Caching retrieved metadata.** Whether to allow bounded reuse, and how cache lifetimes, caller
+4. **Caching retrieved attributes.** Whether to allow bounded reuse, and how cache lifetimes, caller
    authorization changes, and different disclosed subsets would interact. This version uses
-   `no-store` and does not allow reuse for later authorization decisions ({{metadata-errors}}).
+   `no-store` and does not allow reuse for later authorization decisions ({{attribute-errors}}).
+
+# Document History
+{:numbered="false"}
+
+RFC Editor: please remove this section before publication.
+
+## draft-heigh-wimse-workload-identity-metadata-01
+{:numbered="false"}
+
+* Renamed Workload Metadata to Workload Attributes, since the values can change during the
+  lifetime of the identifier. This renames the JWT claim (`metadata_uri` to `attributes_uri`), the
+  well-known URI (`workload-metadata` to `workload-attributes`), and the X.509 extension
+  (`id-pe-sanuri-metadata` to `id-pe-sanuri-attribute-endpoint`). The draft name is unchanged.
+
+## draft-heigh-wimse-workload-identity-metadata-00
+{:numbered="false"}
+
+* Initial version.
 
 # Acknowledgments
 {:numbered="false"}
@@ -1084,5 +1105,5 @@ This document restates for workload identity an argument the PKIX community made
 {{WIMSE-IDENTIFIER}} already makes for workload identifiers. The authors thank the WIMSE
 working group for the discussion that prompted it.
 
-The authors thank Russ Housley for his guidance on the SubjectAltName URI Metadata certificate
-extension and its ASN.1 definition.
+The authors thank Russ Housley for his guidance on the SubjectAltName URI Attribute Endpoint
+certificate extension and its ASN.1 definition.
