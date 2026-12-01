@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-19T05:24:54.343690+00:00",
+  "timestamp": "2026-12-01T13:31:29.073629+00:00",
   "repo": "szh/draft-agent-identity-metadata",
   "labels": [
     {
@@ -672,6 +672,32 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 14,
+      "id": "PR_kwDOUcQW4c8AAAABTBQG-g",
+      "title": "Rename Workload Metadata to Workload Attributes",
+      "url": "https://github.com/szh/draft-agent-identity-metadata/pull/14",
+      "state": "OPEN",
+      "author": "szh",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "",
+      "createdAt": "2026-11-30T18:32:37Z",
+      "updatedAt": "2026-11-30T18:32:38Z",
+      "baseRepository": "szh/draft-agent-identity-metadata",
+      "baseRefName": "main",
+      "baseRefOid": "323161656194338a9b5e6a3e65d7718a2c3b650a",
+      "headRepository": "szh/draft-agent-identity-metadata",
+      "headRefName": "rename-metadata-to-attributes",
+      "headRefOid": "3a6a0d7d4d0aa7d46520738da14fed0807fa34a4",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
