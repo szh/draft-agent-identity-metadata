@@ -473,7 +473,7 @@ A WIT, whose JOSE header carries `"typ": "wit+jwt"`:
 {
   "iss": "https://issuer.example.com",
   "sub": "wimse://example.com/workload/a7f3c1a24b904d61",
-  "attributes_uri": "https://attributes.example.net/v1",
+  "attributes_uri": "https://attributes.example.net/workload-info",
   "iat": 1757894400,
   "exp": 1757898000,
   "jti": "e1f0c7d2a9b34c58",
