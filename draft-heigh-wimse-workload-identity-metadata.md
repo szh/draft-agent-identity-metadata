@@ -587,7 +587,7 @@ X509v3 Extended Key Usage:
 X509v3 Subject Alternative Name: critical
     URI:spiffe://example.com/workload/a7f3c1a24b904d61
 SubjectAltName URI Attribute Endpoint:
-    https://attributes.example.net/v1
+    https://attributes.example.net/workload-info
 ~~~
 
 After authenticating the workload using this certificate, a relying party can request attributes for
