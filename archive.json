@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-01T13:31:29.073629+00:00",
+  "timestamp": "2026-12-03T23:08:34.041879+00:00",
   "repo": "szh/draft-agent-identity-metadata",
   "labels": [
     {
@@ -678,20 +678,182 @@
       "id": "PR_kwDOUcQW4c8AAAABTBQG-g",
       "title": "Rename Workload Metadata to Workload Attributes",
       "url": "https://github.com/szh/draft-agent-identity-metadata/pull/14",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "szh",
       "authorAssociation": "OWNER",
       "assignees": [],
       "labels": [],
       "body": "",
       "createdAt": "2026-11-30T18:32:37Z",
-      "updatedAt": "2026-11-30T18:32:38Z",
+      "updatedAt": "2026-12-03T19:07:10Z",
       "baseRepository": "szh/draft-agent-identity-metadata",
       "baseRefName": "main",
       "baseRefOid": "323161656194338a9b5e6a3e65d7718a2c3b650a",
       "headRepository": "szh/draft-agent-identity-metadata",
       "headRefName": "rename-metadata-to-attributes",
-      "headRefOid": "3a6a0d7d4d0aa7d46520738da14fed0807fa34a4",
+      "headRefOid": "69da4d8f261d86326abeea73ce02d26419322fe6",
+      "closedAt": "2026-12-03T19:07:04Z",
+      "mergedAt": "2026-12-03T19:07:04Z",
+      "mergedBy": "szh",
+      "mergeCommit": {
+        "oid": "aa7a55b48a455be5da67b7383deebf0337b74d4a"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOUcQW4c8AAAABcCYonw",
+          "commit": {
+            "abbreviatedOid": "3a6a0d7"
+          },
+          "author": "yaroslavros",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-03T19:03:05Z",
+          "updatedAt": "2026-12-03T19:03:05Z",
+          "comments": [
+            {
+              "originalPosition": 346,
+              "body": "```suggestion\n  \"attributes_uri\": \"https://attributes.example.net/workload-info\",\n```",
+              "createdAt": "2026-12-03T19:03:05Z",
+              "updatedAt": "2026-12-03T19:03:05Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUcQW4c8AAAABcCZMIQ",
+          "commit": {
+            "abbreviatedOid": "3a6a0d7"
+          },
+          "author": "yaroslavros",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-03T19:03:37Z",
+          "updatedAt": "2026-12-03T19:03:37Z",
+          "comments": [
+            {
+              "originalPosition": 355,
+              "body": "```suggestion\n  \"attributes_uri\": \"https://attributes.example.net/workload-info\",\n```",
+              "createdAt": "2026-12-03T19:03:37Z",
+              "updatedAt": "2026-12-03T19:03:37Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUcQW4c8AAAABcCaBUQ",
+          "commit": {
+            "abbreviatedOid": "3a6a0d7"
+          },
+          "author": "yaroslavros",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-03T19:04:29Z",
+          "updatedAt": "2026-12-03T19:04:29Z",
+          "comments": [
+            {
+              "originalPosition": 457,
+              "body": "```suggestion\n    https://attributes.example.net/workload-info\n```",
+              "createdAt": "2026-12-03T19:04:29Z",
+              "updatedAt": "2026-12-03T19:04:29Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUcQW4c8AAAABcCaVBA",
+          "commit": {
+            "abbreviatedOid": "3a6a0d7"
+          },
+          "author": "yaroslavros",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-03T19:04:50Z",
+          "updatedAt": "2026-12-03T19:04:50Z",
+          "comments": [
+            {
+              "originalPosition": 510,
+              "body": "```suggestion\ndifferent host from the trust domain, for example `https://attributes.example.net/workload-info`.\n```",
+              "createdAt": "2026-12-03T19:04:50Z",
+              "updatedAt": "2026-12-03T19:04:50Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUcQW4c8AAAABcCax8A",
+          "commit": {
+            "abbreviatedOid": "3a6a0d7"
+          },
+          "author": "yaroslavros",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-03T19:05:21Z",
+          "updatedAt": "2026-12-03T19:05:21Z",
+          "comments": [
+            {
+              "originalPosition": 585,
+              "body": "```suggestion\nIf the client instead selects `https://attributes.example.net/workload-info` from the WIT example in\n```",
+              "createdAt": "2026-12-03T19:05:21Z",
+              "updatedAt": "2026-12-03T19:05:21Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUcQW4c8AAAABcCbEmQ",
+          "commit": {
+            "abbreviatedOid": "3a6a0d7"
+          },
+          "author": "yaroslavros",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-03T19:05:38Z",
+          "updatedAt": "2026-12-03T19:05:38Z",
+          "comments": [
+            {
+              "originalPosition": 591,
+              "body": "```suggestion\nGET /workload-info?sub=wimse%3A%2F%2Fexample.com%2Fworkload%2Fa7f3c1a24b904d61 HTTP/1.1\n```",
+              "createdAt": "2026-12-03T19:05:38Z",
+              "updatedAt": "2026-12-03T19:05:38Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUcQW4c8AAAABcCbvhg",
+          "commit": {
+            "abbreviatedOid": "3a6a0d7"
+          },
+          "author": "yaroslavros",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-03T19:06:24Z",
+          "updatedAt": "2026-12-03T19:06:24Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "id": "PR_kwDOUcQW4c8AAAABT8vIbw",
+      "title": "Cleanup prior to -01 release",
+      "url": "https://github.com/szh/draft-agent-identity-metadata/pull/15",
+      "state": "OPEN",
+      "author": "szh",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "",
+      "createdAt": "2026-12-03T19:44:40Z",
+      "updatedAt": "2026-12-03T19:44:42Z",
+      "baseRepository": "szh/draft-agent-identity-metadata",
+      "baseRefName": "main",
+      "baseRefOid": "aa7a55b48a455be5da67b7383deebf0337b74d4a",
+      "headRepository": "szh/draft-agent-identity-metadata",
+      "headRefName": "cleanup-open-issues",
+      "headRefOid": "15faa59bce6177434a804bf24bf16947ee489466",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
