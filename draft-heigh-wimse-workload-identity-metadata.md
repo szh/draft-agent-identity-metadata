@@ -625,7 +625,7 @@ about the credential issuer's authority to nominate an attribute service are dis
 A deployment or trust domain MAY configure its workload attribute endpoint URI out of band. This
 configuration MUST be obtained through a trusted mechanism and MUST associate the endpoint with the
 Workload Identifier namespaces and claims for which it is authoritative. The endpoint can use a
-different host from the trust domain, for example `https://attributes.example.net/v1`.
+different host from the trust domain, for example `https://attributes.example.net/workload-info`.
 An explicitly configured URI takes precedence over both a credential-carried URI and the default URI.
 A credential-carried URI can likewise identify an endpoint on a different host from the trust domain.
 
