@@ -5,9 +5,9 @@
 Workload Identity in Multi System Environments                  S. Heigh
 Internet-Draft                                                J. Salowey
 Intended status: Standards Track                      Palo Alto Networks
-Expires: 3 June 2027                                        Y. Rosomakho
+Expires: 6 June 2027                                        Y. Rosomakho
                                                                  Zscaler
-                                                        30 November 2026
+                                                         3 December 2026
 
 
                       Workload Identity Attributes
@@ -70,7 +70,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 3 June 2027.
+   This Internet-Draft will expire on 6 June 2027.
 
 Copyright Notice
 
@@ -659,7 +659,7 @@ spiffe://example.com/ns/prod/team/payments/role/reconciler/service/reconciliatio
    {
      "iss": "https://issuer.example.com",
      "sub": "wimse://example.com/workload/a7f3c1a24b904d61",
-     "attributes_uri": "https://attributes.example.net/v1",
+     "attributes_uri": "https://attributes.example.net/workload-info",
      "iat": 1757894400,
      "exp": 1757898000,
      "jti": "e1f0c7d2a9b34c58",
