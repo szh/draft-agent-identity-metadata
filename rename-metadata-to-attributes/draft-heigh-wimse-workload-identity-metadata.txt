@@ -833,10 +833,11 @@ spiffe://example.com/ns/prod/team/payments/role/reconciler/service/reconciliatio
    through a trusted mechanism and MUST associate the endpoint with the
    Workload Identifier namespaces and claims for which it is
    authoritative.  The endpoint can use a different host from the trust
-   domain, for example https://attributes.example.net/v1.  An explicitly
-   configured URI takes precedence over both a credential-carried URI
-   and the default URI.  A credential-carried URI can likewise identify
-   an endpoint on a different host from the trust domain.
+   domain, for example https://attributes.example.net/workload-info.  An
+   explicitly configured URI takes precedence over both a credential-
+   carried URI and the default URI.  A credential-carried URI can
+   likewise identify an endpoint on a different host from the trust
+   domain.
 
    In the absence of both an explicitly configured URI and a URI in the
    validated credential being used, a client MAY use the following
