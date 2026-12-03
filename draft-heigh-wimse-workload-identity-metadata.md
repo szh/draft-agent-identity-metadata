@@ -705,7 +705,7 @@ If the client instead selects `https://attributes.example.net/v1` from the WIT e
 {{jwt}}, its request uses the same subject parameter at that endpoint:
 
 ~~~ http-message
-GET /v1?sub=wimse%3A%2F%2Fexample.com%2Fworkload%2Fa7f3c1a24b904d61 HTTP/1.1
+GET /workload-info?sub=wimse%3A%2F%2Fexample.com%2Fworkload%2Fa7f3c1a24b904d61 HTTP/1.1
 Host: attributes.example.net
 Accept: application/json
 ~~~
