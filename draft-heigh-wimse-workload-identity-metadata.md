@@ -69,8 +69,8 @@ authorization. An optional JWT claim or X.509 certificate extension identifies t
 endpoint for the credential's subject.
 
 This document also defines the separation between identifier and attributes. It distinguishes workload
-attributes and durable principal associations from per-request delegation and grants such as scopes,
-and states the requirements that make the separation sound, including identifier uniqueness.
+attributes from per-request delegation and grants such as scopes, and states the requirements that
+make the separation sound, including identifier uniqueness.
 
 The document applies to workloads generally, including services, batch and continuous integration
 jobs, serverless functions, and AI agents. Agentic use cases are discussed separately.
@@ -121,8 +121,7 @@ AI agents have the same needs, with additional considerations discussed in {{age
 In scope:
 
 * the separation between identifier and attributes, and requirements enforcing it;
-* attributes for workload group, role, and entitlements, and consideration of durable principal
-  associations;
+* attributes for workload group, role, and entitlements;
 * how attributes are carried in JWT-based identity credentials or retrieved through an
   authenticated API;
 * endpoint location, request and response formats, and authorization-dependent disclosure;
@@ -136,7 +135,8 @@ Out of scope:
 * defining new workload authentication mechanisms or selecting a mandatory-to-implement
   authentication binding;
 * carrying the attributes themselves in X.509 credentials;
-* independently signed attribute responses and their forwarding to other parties;
+* independently signed attribute responses and their forwarding to other parties (see
+  {{open-issues}});
 * how a relying party reaches an authorization decision from attributes;
 * verification of the identity credentials, for which see
   {{Section 3 of WIMSE-CREDS}}, {{SPIFFE-JWT-SVID}}, and {{SPIFFE-X509-SVID}}.
@@ -211,7 +211,7 @@ Exposure is maximal.
 
 Authority differs.
 : The authority competent to assign an identifier is not necessarily the authority competent to assert
-  a role or a principal association. Encoding both in one string requires a single issuer to be
+  a group or role. Encoding both in one string requires a single issuer to be
   authoritative for all of it.
 
 WIMSE has already applied this reasoning to a narrower case.
@@ -231,8 +231,8 @@ deployment's identity model. Multiple instances MAY share an identifier when the
 treated as the same service for authentication, authorization, and auditing, as specified in
 {{Section 4.2 of WIMSE-IDENTIFIER}}.
 
-A relying party SHOULD obtain the subject's group, role, or principal association from Workload
-Attributes rather than infer it from the identifier. If it is configured to obtain any of them from
+A relying party SHOULD obtain the subject's group or role from Workload Attributes rather than infer
+it from the identifier. If it is configured to obtain either of them from
 Workload Attributes, it MUST NOT infer that attribute from the identifier, even when the attributes are
 unavailable. Permissions and scopes are addressed in {{permissions}}.
 
@@ -282,7 +282,7 @@ This document does not define new claims for group, role, or permission where re
 {{Section 7.2.1 of OAUTH-JWT}} registers `groups`, `roles`, and `entitlements` in the JSON Web Token
 Claims registry, referring for their definitions to {{Section 4.1.2 of SCIM-CORE}}. A Workload Identity
 Credential or attribute endpoint response expressing a workload's group, role, or entitlements MUST
-use those claims with the same meanings and value encodings.
+use those claims with the same meanings, encoded as described below.
 
 | Attribute | Claim | Source |
 |---|---|---|
@@ -300,35 +300,22 @@ The subject is the workload.
   rather than a person.
   The registrations themselves are subject-neutral, so no conflict arises, but a relying party MUST
   interpret these claims as describing the workload or workload instance denoted by `sub` and
-  MUST NOT interpret them as describing any associated principal ({{principal}}).
+  MUST NOT interpret them as describing any other principal, such as one on whose behalf the
+  workload acts ({{delegation}}).
 
-Value encoding is not fully determined.
-: {{Section 8.7.1 of SCIM-CORE}} defines all three as multi-valued complex attributes whose elements
-  carry `value`, `display`, `type`, and `primary` sub-attributes. They differ in content rather than
-  structure. {{SCIM-CORE}} specifies no vocabulary or syntax for `roles` and `entitlements`,
-  expecting a role value to be "a String or label representing a collection of entitlements". For
-  `groups` it defines canonical types "direct" and "indirect" and ties `value` and `$ref` to SCIM
-  `Group` resources, which have no counterpart here. {{Section 2.2.3.1 of OAUTH-JWT}} states that
-  authorization servers "SHOULD encode the corresponding claim values according to the guidance
-  defined in" {{SCIM-CORE}} and points to an example in which `groups` is an array of objects, but
-  does not say whether an array of strings conforms. Until this is settled, credential issuers and
-  attribute services SHOULD encode all three claims as arrays of strings, and a relying party SHOULD
-  accept an array of objects bearing a `value` sub-attribute as equivalent to the array of those
-  `value` strings. See {{open-issues}} item 2.
+Values are encoded as arrays of strings.
 
 Values are otherwise trust-domain specific, and this document defines no vocabulary. A relying party
 MUST treat an unrecognized value as conveying no authority rather than as a wildcard.
 
-## Associated Principal {#principal}
+## Delegation {#delegation}
 
-A workload can have a durable association with a person, an organization, or another workload, such as
-an owner or operator. It can also act on behalf of a principal for a particular request. These are
-different relationships: an ownership or operational association does not itself confer authority to
-act on that principal's behalf. Some workloads operate autonomously and have no delegated principal
-for a request.
+A workload can act on behalf of a person or another workload for a particular request. Acting on a
+principal's behalf is not a Workload Attribute. Some workloads operate autonomously and have no
+delegated principal for a request.
 
 {{Section 4 of WIMSE-CREDS}} requires each Workload Identity Credential to carry
-exactly one Workload Identifier, in `sub` for a WIT. An associated principal does not replace that
+exactly one Workload Identifier, in `sub` for a WIT. A delegating principal does not replace that
 identifier. The credential identifies the workload, even when a separate authorization artifact
 describes a delegation relationship.
 
@@ -336,11 +323,6 @@ Applying the distinction of {{permissions}}, per-request delegation belongs in t
 context, such as an OAuth access token, rather than in Workload Attributes. {{OAUTH-TOKEN-EXCHANGE}}
 provides mechanisms for expressing delegation in tokens. The particular access-token claims depend
 on the applicable authorization profile; the AI agent profile is discussed in {{agentic}}.
-
-Whether a durable principal association is an attribute worth asserting as Workload Attributes,
-and how it should be represented, remains open. This document defines no claim for that
-association; see {{open-issues}} item 1. Where the associated principal is a person, asserting it is
-subject to {{privacy}}.
 
 ## Permissions and Scopes {#permissions}
 
@@ -407,12 +389,11 @@ workload.
 AI agents are workloads to which the attribute model in this document applies. An agent may run as a
 long-lived service, an ephemeral task, or multiple concurrent instances. Its group membership, roles,
 and entitlements describe the agent identified by the credential. Per-request delegation is a
-separate relationship, as discussed in {{principal}}.
+separate relationship, as discussed in {{delegation}}.
 
 Autonomous operation:
 : An agent performing scheduled reconciliation can operate under its own workload identity and
-  authorization. An owner or operator association, if asserted, does not imply that each action is
-  performed on that principal's behalf.
+  authorization, with no delegated principal.
 
 Delegated operation:
 : An assistant can act on behalf of a human or another workload for a particular request. Its
@@ -670,11 +651,11 @@ precedence rules in {{endpoint-location}}.
 
 ## Authentication and Authorization {#attribute-auth}
 
-The endpoint MUST authenticate the caller using WIMSE workload authentication before returning
-attributes. This document does not select a mandatory authentication binding. Deployments can use
+The endpoint SHOULD support authenticating the caller using WIMSE identity credentials. This
+document does not select a mandatory authentication binding. Mechanisms defined by WIMSE include
 mutual TLS {{?WIMSE-MTLS=I-D.ietf-wimse-mutual-tls}}, HTTP Message Signatures
-{{?WIMSE-HTTPSIG=I-D.ietf-wimse-http-signature}}, or a WIT with a Workload Proof Token
-{{?WIMSE-WPT=I-D.ietf-wimse-wpt}}, according to deployment configuration.
+{{?WIMSE-HTTPSIG=I-D.ietf-wimse-http-signature}}, and Workload Proof Tokens
+{{?WIMSE-WPT=I-D.ietf-wimse-wpt}}.
 
 The service MUST authorize disclosure for the authenticated caller, the requested subject, and
 each claim it returns. The same request from different callers MAY return different subsets of claims.
@@ -692,7 +673,7 @@ parameter value once to recover the identifier and MUST NOT interpret its path a
 The client MUST NOT send request content with this GET request.
 
 For example, a request for `wimse://example.com/workload/a7f3c1a24b904d61` uses the following request
-target. The caller is authenticated using the configured WIMSE binding; authentication-specific
+target. The caller is authenticated using the configured mechanism; authentication-specific
 headers, if any, are omitted from this example.
 
 ~~~ http-message
@@ -733,7 +714,6 @@ For a caller authorized to receive group membership and roles, a response might 
 ~~~ http-message
 HTTP/1.1 200 OK
 Content-Type: application/json
-Cache-Control: no-store
 
 {
   "sub": "wimse://example.com/workload/a7f3c1a24b904d61",
@@ -747,7 +727,6 @@ A different caller authorized to receive only group membership might receive:
 ~~~ http-message
 HTTP/1.1 200 OK
 Content-Type: application/json
-Cache-Control: no-store
 
 {
   "sub": "wimse://example.com/workload/a7f3c1a24b904d61",
@@ -760,9 +739,9 @@ response is protected by the authenticated HTTPS exchange; it is not a signed as
 forwarding to another party and is not evidence that the subject participated in this exchange.
 The relying party authenticates the subject separately when its application requires that proof.
 
-## Errors and Caching {#attribute-errors}
+## Errors {#attribute-errors}
 
-Authentication failures are handled according to the selected WIMSE authentication binding. For
+Authentication failures are handled according to the authentication mechanism. For
 authenticated requests, the endpoint uses HTTP status codes as follows:
 
 * 400 (Bad Request) for a missing, repeated, or invalid `sub` parameter;
@@ -775,11 +754,6 @@ authenticated requests, the endpoint uses HTTP status codes as follows:
 Errors MUST NOT disclose withheld claims. Implementations SHOULD also avoid revealing subject
 existence through differences in response timing. Other HTTP errors retain their meanings in
 {{HTTP}}.
-
-All HTTP responses from this endpoint, including errors, MUST include `Cache-Control: no-store`
-({{Section 5.2.2.5 of !HTTP-CACHING=RFC9111}}). In addition to HTTP cache handling, clients MUST NOT
-use retrieved attributes for any authorization decision other than the one for which it was obtained.
-This does not preclude retaining records for audit purposes, subject to {{privacy}}.
 
 # Consistency Across Delivery Methods {#consistency}
 
@@ -834,10 +808,6 @@ drafts it neighbors.
 : Normative. Defines the WIT and WIC used to authenticate workloads, fixes `sub` in a WIT as the
   Workload Identifier, and sets the rules for adding claims to a WIT that {{jwt}} profiles. Workloads
   authenticated using either credential format can be subjects of attribute retrieval.
-
-{{WIMSE-MTLS}}, {{WIMSE-HTTPSIG}}, and {{WIMSE-WPT}}:
-: Describe WIMSE authentication bindings that deployments can use for the attribute endpoint.
-  {{attribute-auth}} leaves the selection of a binding to deployment configuration.
 
 {{WIMSE-AIMS}}:
 : The WIMSE framework for AI agent identity. It establishes identifier and OAuth authorization
@@ -911,7 +881,7 @@ deployment to prevent attribute lookups from becoming a means of making requests
 destinations. The configured endpoint precedence and redirect restrictions in {{endpoint-location}}
 also prevent disclosure of credentials or query subjects to untrusted endpoints.
 
-The WIMSE authentication binding and HTTPS transport MUST together protect the association between
+The authentication mechanism and HTTPS transport MUST together protect the association between
 the authenticated caller and the actual attribute request, including its method and target with the
 `sub` query parameter. When an intermediary terminates authentication, the service MUST rely only on
 a trusted binding of the original caller to that request. Forwarding an unauthenticated caller-identity
@@ -973,8 +943,7 @@ In-band attributes reflect the assertions made at credential issuance. A still-v
 therefore carry an attribute that has since changed. Deployments requiring fresher attributes can
 use shorter credential lifetimes or require retrieval from the attribute endpoint for the relevant
 claims. Retrieval avoids waiting for credential renewal, but an attribute service can itself depend
-on delayed or replicated data sources; `no-store` does not guarantee real-time updates at those
-sources.
+on delayed or replicated data sources.
 
 Deployments MUST establish acceptable freshness for claims used in authorization and MUST NOT use
 data known to exceed those limits. If policy requires an API lookup and that lookup fails, the
@@ -985,10 +954,10 @@ Credential.
 
 # Privacy Considerations {#privacy}
 
-Asserting an associated human principal per {{principal}} can disclose a person's identifier to
-relying parties and their audit systems. Credential issuers and attribute services SHOULD disclose
-such associations only to parties that require them and SHOULD prefer opaque pseudonymous
-identifiers to directly identifying values such as email addresses.
+Attributes that refer to a person, such as an owner or operator, can disclose that person's
+identifier to relying parties and their audit systems. Credential issuers and attribute services
+SHOULD disclose such attributes only to parties that require them and SHOULD prefer opaque
+pseudonymous identifiers to directly identifying values such as email addresses.
 
 In-band attributes are exposed to each relying party to which the credential is presented. A
 JWT-SVID can be narrowed by audience restriction, and {{SPIFFE-JWT-SVID}} recommends a single narrowly
@@ -1003,8 +972,7 @@ observe which callers are interested in which workloads. With GET, identifiers a
 request URIs and can be retained in access logs by clients, servers, and intermediaries. Deployments
 SHOULD minimize and protect such logs, including audit records of returned claims. HTTPS protects
 the exchange in transit but does not conceal its contents from its endpoints or TLS-terminating
-intermediaries. The subject-existence protections and `no-store` requirement in {{attribute-errors}}
-limit additional disclosure through errors and caches.
+intermediaries.
 
 # IANA Considerations
 
@@ -1060,25 +1028,9 @@ Status:
 
 To be resolved with the working group, and removed before publication.
 
-1. **Whether a durable principal association belongs in Workload Attributes
-   ({{principal}}).** Per-request delegation is separate from Workload Attributes. What remains is
-   whether ownership or operational associations with a person, organization, or another workload
-   are attributes worth asserting, how to distinguish those relationships, and whether
-   they justify new registered claims. Associations with people also require the privacy analysis in
-   {{privacy}}.
-2. **Value encoding for `groups`, `roles`, and `entitlements` ({{reuse}}).** {{SCIM-CORE}} defines
-   all three as multi-valued complex attributes whose elements carry a `value` sub-attribute, and
-   {{OAUTH-JWT}} defers to that encoding without saying whether an array of strings conforms. The
-   interim rule in {{reuse}} (emit strings, accept objects with a `value` sub-attribute) departs from
-   the object form {{OAUTH-JWT}} points to, and is in tension with the requirement in {{reuse}} to
-   use the same value encodings as the registered claims. It needs either confirming or replacing,
-   and the question may be better raised against {{OAUTH-JWT}} than answered here.
-3. **Independently signed attribute responses.** The API response is currently protected by the
+1. **Independently signed attribute responses.** The API response is currently protected by the
    authenticated HTTPS exchange. A separately signed object would need rules for issuer trust,
    subject binding, audience, lifetime, replay, and use by parties other than the original caller.
-4. **Caching retrieved attributes.** Whether to allow bounded reuse, and how cache lifetimes, caller
-   authorization changes, and different disclosed subsets would interact. This version uses
-   `no-store` and does not allow reuse for later authorization decisions ({{attribute-errors}}).
 
 # Document History
 {:numbered="false"}
@@ -1092,6 +1044,15 @@ RFC Editor: please remove this section before publication.
   lifetime of the identifier. This renames the JWT claim (`metadata_uri` to `attributes_uri`), the
   well-known URI (`workload-metadata` to `workload-attributes`), and the X.509 extension
   (`id-pe-sanuri-metadata` to `id-pe-sanuri-attribute-endpoint`). The draft name is unchanged.
+* The attribute endpoint SHOULD support authenticating the caller using WIMSE identity credentials,
+  replacing the requirement to authenticate using WIMSE workload authentication. No authentication
+  binding is mandatory.
+* Settled the value encoding for `groups`, `roles`, and `entitlements` as arrays of strings, and
+  removed the corresponding open issue.
+* Removed the caching requirements for attribute endpoint responses (`Cache-Control: no-store` and
+  the restriction on reusing retrieved attributes), and the open issue on caching.
+* Narrowed the Associated Principal section to delegation, now titled Delegation, and removed the
+  open issue on durable principal associations.
 
 ## draft-heigh-wimse-workload-identity-metadata-00
 {:numbered="false"}
