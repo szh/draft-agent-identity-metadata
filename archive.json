@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-03T23:08:34.041879+00:00",
+  "timestamp": "2026-12-13T11:05:56.383961+00:00",
   "repo": "szh/draft-agent-identity-metadata",
   "labels": [
     {
@@ -847,7 +847,7 @@
       "labels": [],
       "body": "",
       "createdAt": "2026-12-03T19:44:40Z",
-      "updatedAt": "2026-12-03T19:44:42Z",
+      "updatedAt": "2026-12-13T08:23:35Z",
       "baseRepository": "szh/draft-agent-identity-metadata",
       "baseRefName": "main",
       "baseRefOid": "aa7a55b48a455be5da67b7383deebf0337b74d4a",
@@ -859,7 +859,34 @@
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOUcQW4c8AAAABdyAzXQ",
+          "commit": {
+            "abbreviatedOid": "15faa59"
+          },
+          "author": "jsalowey",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-11T05:37:22Z",
+          "updatedAt": "2026-12-11T05:37:22Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOUcQW4c8AAAABeKEeWQ",
+          "commit": {
+            "abbreviatedOid": "15faa59"
+          },
+          "author": "yaroslavros",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-13T08:23:35Z",
+          "updatedAt": "2026-12-13T08:23:35Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
