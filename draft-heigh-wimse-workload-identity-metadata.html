@@ -17,8 +17,8 @@ workloads using JWT-based or X.509-based credentials and disclosure according to
 authorization. An optional JWT claim or X.509 certificate extension identifies the attribute
 endpoint for the credential's subject. 
        This document also defines the separation between identifier and attributes. It distinguishes workload
-attributes and durable principal associations from per-request delegation and grants such as scopes,
-and states the requirements that make the separation sound, including identifier uniqueness. 
+attributes from per-request delegation and grants such as scopes, and states the requirements that
+make the separation sound, including identifier uniqueness. 
        The document applies to workloads generally, including services, batch and continuous integration
 jobs, serverless functions, and AI agents. Agentic use cases are discussed separately. 
     " name="description">
@@ -32,17 +32,17 @@ jobs, serverless functions, and AI agents. Agentic use cases are discussed separ
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.10.1
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.14.7
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-heigh-wimse-workload-identity-metadata.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1062,7 +1062,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Heigh, et al.</td>
-<td class="center">Expires 6 June 2027</td>
+<td class="center">Expires 17 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1075,12 +1075,12 @@ svg {
 <dd class="internet-draft">draft-heigh-wimse-workload-identity-metadata-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-03" class="published">3 December 2026</time>
+<time datetime="2026-12-14" class="published">14 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-06">6 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-17">17 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1109,8 +1109,8 @@ workloads using JWT-based or X.509-based credentials and disclosure according to
 authorization. An optional JWT claim or X.509 certificate extension identifies the attribute
 endpoint for the credential's subject.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 <p id="section-abstract-2">This document also defines the separation between identifier and attributes. It distinguishes workload
-attributes and durable principal associations from per-request delegation and grants such as scopes,
-and states the requirements that make the separation sound, including identifier uniqueness.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+attributes from per-request delegation and grants such as scopes, and states the requirements that
+make the separation sound, including identifier uniqueness.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 <p id="section-abstract-3">The document applies to workloads generally, including services, batch and continuous integration
 jobs, serverless functions, and AI agents. Agentic use cases are discussed separately.<a href="#section-abstract-3" class="pilcrow">¶</a></p>
 </section>
@@ -1149,7 +1149,7 @@ jobs, serverless functions, and AI agents. Agentic use cases are discussed separ
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 6 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 17 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1213,7 +1213,7 @@ jobs, serverless functions, and AI agents. Agentic use cases are discussed separ
                 <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-reuse-of-existing-claims" class="internal xref">Reuse of Existing Claims</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
-                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-associated-principal" class="internal xref">Associated Principal</a></p>
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-delegation" class="internal xref">Delegation</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
                 <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-permissions-and-scopes" class="internal xref">Permissions and Scopes</a></p>
@@ -1274,7 +1274,7 @@ jobs, serverless functions, and AI agents. Agentic use cases are discussed separ
                 <p id="section-toc.1-1.7.2.4.1"><a href="#section-7.4" class="auto internal xref">7.4</a>.  <a href="#name-attribute-response" class="internal xref">Attribute Response</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.5">
-                <p id="section-toc.1-1.7.2.5.1"><a href="#section-7.5" class="auto internal xref">7.5</a>.  <a href="#name-errors-and-caching" class="internal xref">Errors and Caching</a></p>
+                <p id="section-toc.1-1.7.2.5.1"><a href="#section-7.5" class="auto internal xref">7.5</a>.  <a href="#name-errors" class="internal xref">Errors</a></p>
 </li>
             </ul>
 </li>
@@ -1409,8 +1409,7 @@ can assign identifiers to individual instances.<a href="#section-1-7" class="pil
             <p id="section-1.1-2.1.1">the separation between identifier and attributes, and requirements enforcing it;<a href="#section-1.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-1.1-2.2">
-            <p id="section-1.1-2.2.1">attributes for workload group, role, and entitlements, and consideration of durable principal
-associations;<a href="#section-1.1-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-1.1-2.2.1">attributes for workload group, role, and entitlements;<a href="#section-1.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-1.1-2.3">
             <p id="section-1.1-2.3.1">how attributes are carried in JWT-based identity credentials or retrieved through an
@@ -1442,7 +1441,8 @@ authentication binding;<a href="#section-1.1-4.2.1" class="pilcrow">¶</a></p>
             <p id="section-1.1-4.3.1">carrying the attributes themselves in X.509 credentials;<a href="#section-1.1-4.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-1.1-4.4">
-            <p id="section-1.1-4.4.1">independently signed attribute responses and their forwarding to other parties;<a href="#section-1.1-4.4.1" class="pilcrow">¶</a></p>
+            <p id="section-1.1-4.4.1">independently signed attribute responses and their forwarding to other parties (see
+<a href="#open-issues" class="auto internal xref">Appendix "Open Issues"</a>);<a href="#section-1.1-4.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-1.1-4.5">
             <p id="section-1.1-4.5.1">how a relying party reaches an authorization decision from attributes;<a href="#section-1.1-4.5.1" class="pilcrow">¶</a></p>
@@ -1553,7 +1553,7 @@ same concern for descriptive paths generally. It is most acute for human identit
 <dt id="section-3.1-2.11">Authority differs.</dt>
           <dd style="margin-left: 1.5em" id="section-3.1-2.12">
             <p id="section-3.1-2.12.1">The authority competent to assign an identifier is not necessarily the authority competent to assert
-a role or a principal association. Encoding both in one string requires a single issuer to be
+a group or role. Encoding both in one string requires a single issuer to be
 authoritative for all of it.<a href="#section-3.1-2.12.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
@@ -1577,8 +1577,8 @@ separation it describes is the one specified here.<a href="#section-3.1-4" class
 deployment's identity model. Multiple instances <span class="bcp14">MAY</span> share an identifier when they are intended to be
 treated as the same service for authentication, authorization, and auditing, as specified in
 <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-identifier-04#section-4.2" class="relref">Section 4.2</a> of [<a href="#WIMSE-IDENTIFIER" class="cite xref">WIMSE-IDENTIFIER</a>]</span>.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
-<p id="section-3.2-2">A relying party <span class="bcp14">SHOULD</span> obtain the subject's group, role, or principal association from Workload
-Attributes rather than infer it from the identifier. If it is configured to obtain any of them from
+<p id="section-3.2-2">A relying party <span class="bcp14">SHOULD</span> obtain the subject's group or role from Workload Attributes rather than infer
+it from the identifier. If it is configured to obtain either of them from
 Workload Attributes, it <span class="bcp14">MUST NOT</span> infer that attribute from the identifier, even when the attributes are
 unavailable. Permissions and scopes are addressed in <a href="#permissions" class="auto internal xref">Section 4.3</a>.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
 <p id="section-3.2-3">An Issuer <span class="bcp14">MAY</span> use structured paths for administrative convenience, such as delegating naming
@@ -1641,7 +1641,7 @@ JWT and retrieving additional attributes when needed. Claim semantics are indepe
 <span><a href="https://rfc-editor.org/rfc/rfc9068#section-7.2.1" class="relref">Section 7.2.1</a> of [<a href="#OAUTH-JWT" class="cite xref">OAUTH-JWT</a>]</span> registers <code>groups</code>, <code>roles</code>, and <code>entitlements</code> in the JSON Web Token
 Claims registry, referring for their definitions to <span><a href="https://rfc-editor.org/rfc/rfc7643#section-4.1.2" class="relref">Section 4.1.2</a> of [<a href="#SCIM-CORE" class="cite xref">SCIM-CORE</a>]</span>. A Workload Identity
 Credential or attribute endpoint response expressing a workload's group, role, or entitlements <span class="bcp14">MUST</span>
-use those claims with the same meanings and value encodings.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+use those claims with the same meanings, encoded as described below.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
           <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
@@ -1692,52 +1692,32 @@ the Workload Identity Credential or attribute response, which is a workload or w
 rather than a person.
 The registrations themselves are subject-neutral, so no conflict arises, but a relying party <span class="bcp14">MUST</span>
 interpret these claims as describing the workload or workload instance denoted by <code>sub</code> and
-<span class="bcp14">MUST NOT</span> interpret them as describing any associated principal (<a href="#principal" class="auto internal xref">Section 4.2</a>).<a href="#section-4.1-4.2.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-4.1-4.3">Value encoding is not fully determined.</dt>
-          <dd style="margin-left: 1.5em" id="section-4.1-4.4">
-            <p id="section-4.1-4.4.1"><span><a href="https://rfc-editor.org/rfc/rfc7643#section-8.7.1" class="relref">Section 8.7.1</a> of [<a href="#SCIM-CORE" class="cite xref">SCIM-CORE</a>]</span> defines all three as multi-valued complex attributes whose elements
-carry <code>value</code>, <code>display</code>, <code>type</code>, and <code>primary</code> sub-attributes. They differ in content rather than
-structure. <span>[<a href="#SCIM-CORE" class="cite xref">SCIM-CORE</a>]</span> specifies no vocabulary or syntax for <code>roles</code> and <code>entitlements</code>,
-expecting a role value to be "a String or label representing a collection of entitlements". For
-<code>groups</code> it defines canonical types "direct" and "indirect" and ties <code>value</code> and <code>$ref</code> to SCIM
-<code>Group</code> resources, which have no counterpart here. <span><a href="https://rfc-editor.org/rfc/rfc9068#section-2.2.3.1" class="relref">Section 2.2.3.1</a> of [<a href="#OAUTH-JWT" class="cite xref">OAUTH-JWT</a>]</span> states that
-authorization servers "<span class="bcp14">SHOULD</span> encode the corresponding claim values according to the guidance
-defined in" <span>[<a href="#SCIM-CORE" class="cite xref">SCIM-CORE</a>]</span> and points to an example in which <code>groups</code> is an array of objects, but
-does not say whether an array of strings conforms. Until this is settled, credential issuers and
-attribute services <span class="bcp14">SHOULD</span> encode all three claims as arrays of strings, and a relying party <span class="bcp14">SHOULD</span>
-accept an array of objects bearing a <code>value</code> sub-attribute as equivalent to the array of those
-<code>value</code> strings. See <a href="#open-issues" class="auto internal xref">Appendix "Open Issues"</a> item 2.<a href="#section-4.1-4.4.1" class="pilcrow">¶</a></p>
+<span class="bcp14">MUST NOT</span> interpret them as describing any other principal, such as one on whose behalf the
+workload acts (<a href="#delegation" class="auto internal xref">Section 4.2</a>).<a href="#section-4.1-4.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-4.1-5">Values are otherwise trust-domain specific, and this document defines no vocabulary. A relying party
-<span class="bcp14">MUST</span> treat an unrecognized value as conveying no authority rather than as a wildcard.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
+<p id="section-4.1-5">Values are encoded as arrays of strings.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
+<p id="section-4.1-6">Values are otherwise trust-domain specific, and this document defines no vocabulary. A relying party
+<span class="bcp14">MUST</span> treat an unrecognized value as conveying no authority rather than as a wildcard.<a href="#section-4.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="principal">
+<div id="delegation">
 <section id="section-4.2">
-        <h3 id="name-associated-principal">
-<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-associated-principal" class="section-name selfRef">Associated Principal</a>
+        <h3 id="name-delegation">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-delegation" class="section-name selfRef">Delegation</a>
         </h3>
-<p id="section-4.2-1">A workload can have a durable association with a person, an organization, or another workload, such as
-an owner or operator. It can also act on behalf of a principal for a particular request. These are
-different relationships: an ownership or operational association does not itself confer authority to
-act on that principal's behalf. Some workloads operate autonomously and have no delegated principal
-for a request.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">A workload can act on behalf of a person or another workload for a particular request. Acting on a
+principal's behalf is not a Workload Attribute. Some workloads operate autonomously and have no
+delegated principal for a request.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.2-2"><span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-creds-03#section-4" class="relref">Section 4</a> of [<a href="#WIMSE-CREDS" class="cite xref">WIMSE-CREDS</a>]</span> requires each Workload Identity Credential to carry
-exactly one Workload Identifier, in <code>sub</code> for a WIT. An associated principal does not replace that
+exactly one Workload Identifier, in <code>sub</code> for a WIT. A delegating principal does not replace that
 identifier. The credential identifies the workload, even when a separate authorization artifact
 describes a delegation relationship.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
 <p id="section-4.2-3">Applying the distinction of <a href="#permissions" class="auto internal xref">Section 4.3</a>, per-request delegation belongs in the authorization
 context, such as an OAuth access token, rather than in Workload Attributes. <span>[<a href="#OAUTH-TOKEN-EXCHANGE" class="cite xref">OAUTH-TOKEN-EXCHANGE</a>]</span>
 provides mechanisms for expressing delegation in tokens. The particular access-token claims depend
 on the applicable authorization profile; the AI agent profile is discussed in <a href="#agentic" class="auto internal xref">Section 5</a>.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.2-4">Whether a durable principal association is an attribute worth asserting as Workload Attributes,
-and how it should be represented, remains open. This document defines no claim for that
-association; see <a href="#open-issues" class="auto internal xref">Appendix "Open Issues"</a> item 1. Where the associated principal is a person, asserting it is
-subject to <a href="#privacy" class="auto internal xref">Section 12</a>.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="permissions">
@@ -1810,13 +1790,12 @@ workload.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
 <p id="section-5-1">AI agents are workloads to which the attribute model in this document applies. An agent may run as a
 long-lived service, an ephemeral task, or multiple concurrent instances. Its group membership, roles,
 and entitlements describe the agent identified by the credential. Per-request delegation is a
-separate relationship, as discussed in <a href="#principal" class="auto internal xref">Section 4.2</a>.<a href="#section-5-1" class="pilcrow">¶</a></p>
+separate relationship, as discussed in <a href="#delegation" class="auto internal xref">Section 4.2</a>.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-5-2">
         <dt id="section-5-2.1">Autonomous operation:</dt>
         <dd style="margin-left: 1.5em" id="section-5-2.2">
           <p id="section-5-2.2.1">An agent performing scheduled reconciliation can operate under its own workload identity and
-authorization. An owner or operator association, if asserted, does not imply that each action is
-performed on that principal's behalf.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
+authorization, with no delegated principal.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-5-2.3">Delegated operation:</dt>
@@ -2117,11 +2096,11 @@ precedence rules in <a href="#endpoint-location" class="auto internal xref">Sect
         <h3 id="name-authentication-and-authoriz">
 <a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-authentication-and-authoriz" class="section-name selfRef">Authentication and Authorization</a>
         </h3>
-<p id="section-7.2-1">The endpoint <span class="bcp14">MUST</span> authenticate the caller using WIMSE workload authentication before returning
-attributes. This document does not select a mandatory authentication binding. Deployments can use
+<p id="section-7.2-1">The endpoint <span class="bcp14">SHOULD</span> support authenticating the caller using WIMSE identity credentials. This
+document does not select a mandatory authentication binding. Mechanisms defined by WIMSE include
 mutual TLS <span>[<a href="#WIMSE-MTLS" class="cite xref">WIMSE-MTLS</a>]</span>, HTTP Message Signatures
-<span>[<a href="#WIMSE-HTTPSIG" class="cite xref">WIMSE-HTTPSIG</a>]</span>, or a WIT with a Workload Proof Token
-<span>[<a href="#WIMSE-WPT" class="cite xref">WIMSE-WPT</a>]</span>, according to deployment configuration.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+<span>[<a href="#WIMSE-HTTPSIG" class="cite xref">WIMSE-HTTPSIG</a>]</span>, and Workload Proof Tokens
+<span>[<a href="#WIMSE-WPT" class="cite xref">WIMSE-WPT</a>]</span>.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 <p id="section-7.2-2">The service <span class="bcp14">MUST</span> authorize disclosure for the authenticated caller, the requested subject, and
 each claim it returns. The same request from different callers <span class="bcp14">MAY</span> return different subsets of claims.
 The authorization policy and any grouping of claims into access levels are deployment-specific.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
@@ -2141,7 +2120,7 @@ client appends <code>sub</code> to them using <code>&amp;</code>; otherwise it s
 parameter value once to recover the identifier and <span class="bcp14">MUST NOT</span> interpret its path as a set of claims.
 The client <span class="bcp14">MUST NOT</span> send request content with this GET request.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
 <p id="section-7.3-2">For example, a request for <code>wimse://example.com/workload/a7f3c1a24b904d61</code> uses the following request
-target. The caller is authenticated using the configured WIMSE binding; authentication-specific
+target. The caller is authenticated using the configured mechanism; authentication-specific
 headers, if any, are omitted from this example.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
 <div class="lang-http-message sourcecode" id="section-7.3-3">
 <pre>
@@ -2185,7 +2164,6 @@ treated as satisfying that policy.<a href="#section-7.4-2" class="pilcrow">¶</a
 <pre>
 HTTP/1.1 200 OK
 Content-Type: application/json
-Cache-Control: no-store
 
 {
   "sub": "wimse://example.com/workload/a7f3c1a24b904d61",
@@ -2199,7 +2177,6 @@ Cache-Control: no-store
 <pre>
 HTTP/1.1 200 OK
 Content-Type: application/json
-Cache-Control: no-store
 
 {
   "sub": "wimse://example.com/workload/a7f3c1a24b904d61",
@@ -2215,10 +2192,10 @@ The relying party authenticates the subject separately when its application requ
 </div>
 <div id="attribute-errors">
 <section id="section-7.5">
-        <h3 id="name-errors-and-caching">
-<a href="#section-7.5" class="section-number selfRef">7.5. </a><a href="#name-errors-and-caching" class="section-name selfRef">Errors and Caching</a>
+        <h3 id="name-errors">
+<a href="#section-7.5" class="section-number selfRef">7.5. </a><a href="#name-errors" class="section-name selfRef">Errors</a>
         </h3>
-<p id="section-7.5-1">Authentication failures are handled according to the selected WIMSE authentication binding. For
+<p id="section-7.5-1">Authentication failures are handled according to the authentication mechanism. For
 authenticated requests, the endpoint uses HTTP status codes as follows:<a href="#section-7.5-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.5-2.1">
@@ -2239,10 +2216,6 @@ attributes needed to process the request.<a href="#section-7.5-2.4.1" class="pil
 <p id="section-7.5-3">Errors <span class="bcp14">MUST NOT</span> disclose withheld claims. Implementations <span class="bcp14">SHOULD</span> also avoid revealing subject
 existence through differences in response timing. Other HTTP errors retain their meanings in
 <span>[<a href="#HTTP" class="cite xref">HTTP</a>]</span>.<a href="#section-7.5-3" class="pilcrow">¶</a></p>
-<p id="section-7.5-4">All HTTP responses from this endpoint, including errors, <span class="bcp14">MUST</span> include <code>Cache-Control: no-store</code>
-(<span><a href="https://rfc-editor.org/rfc/rfc9111#section-5.2.2.5" class="relref">Section 5.2.2.5</a> of [<a href="#HTTP-CACHING" class="cite xref">HTTP-CACHING</a>]</span>). In addition to HTTP cache handling, clients <span class="bcp14">MUST NOT</span>
-use retrieved attributes for any authorization decision other than the one for which it was obtained.
-This does not preclude retaining records for audit purposes, subject to <a href="#privacy" class="auto internal xref">Section 12</a>.<a href="#section-7.5-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2319,19 +2292,12 @@ authenticated using either credential format can be subjects of attribute retrie
 </dd>
         <dd class="break"></dd>
 <dt id="section-10-2.7">
-<span>[<a href="#WIMSE-MTLS" class="cite xref">WIMSE-MTLS</a>]</span>, <span>[<a href="#WIMSE-HTTPSIG" class="cite xref">WIMSE-HTTPSIG</a>]</span>, and <span>[<a href="#WIMSE-WPT" class="cite xref">WIMSE-WPT</a>]</span>:</dt>
-        <dd style="margin-left: 1.5em" id="section-10-2.8">
-          <p id="section-10-2.8.1">Describe WIMSE authentication bindings that deployments can use for the attribute endpoint.
-<a href="#attribute-auth" class="auto internal xref">Section 7.2</a> leaves the selection of a binding to deployment configuration.<a href="#section-10-2.8.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-<dt id="section-10-2.9">
 <span>[<a href="#WIMSE-AIMS" class="cite xref">WIMSE-AIMS</a>]</span>:</dt>
-        <dd style="margin-left: 1.5em" id="section-10-2.10">
-          <p id="section-10-2.10.1">The WIMSE framework for AI agent identity. It establishes identifier and OAuth authorization
+        <dd style="margin-left: 1.5em" id="section-10-2.8">
+          <p id="section-10-2.8.1">The WIMSE framework for AI agent identity. It establishes identifier and OAuth authorization
 requirements for agents participating in that framework. This document defines attributes for
 workloads generally, including those agents; <a href="#agentic" class="auto internal xref">Section 5</a> describes the relationship without
-imposing the agent framework on other workloads.<a href="#section-10-2.10.1" class="pilcrow">¶</a></p>
+imposing the agent framework on other workloads.<a href="#section-10-2.8.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -2411,7 +2377,7 @@ source. Clients and services <span class="bcp14">SHOULD</span> apply network acc
 deployment to prevent attribute lookups from becoming a means of making requests to unintended
 destinations. The configured endpoint precedence and redirect restrictions in <a href="#endpoint-location" class="auto internal xref">Section 7.1</a>
 also prevent disclosure of credentials or query subjects to untrusted endpoints.<a href="#section-11.3-2" class="pilcrow">¶</a></p>
-<p id="section-11.3-3">The WIMSE authentication binding and HTTPS transport <span class="bcp14">MUST</span> together protect the association between
+<p id="section-11.3-3">The authentication mechanism and HTTPS transport <span class="bcp14">MUST</span> together protect the association between
 the authenticated caller and the actual attribute request, including its method and target with the
 <code>sub</code> query parameter. When an intermediary terminates authentication, the service <span class="bcp14">MUST</span> rely only on
 a trusted binding of the original caller to that request. Forwarding an unauthenticated caller-identity
@@ -2490,8 +2456,7 @@ know it.<a href="#section-11.5-2.6.1" class="pilcrow">¶</a></p>
 therefore carry an attribute that has since changed. Deployments requiring fresher attributes can
 use shorter credential lifetimes or require retrieval from the attribute endpoint for the relevant
 claims. Retrieval avoids waiting for credential renewal, but an attribute service can itself depend
-on delayed or replicated data sources; <code>no-store</code> does not guarantee real-time updates at those
-sources.<a href="#section-11.6-1" class="pilcrow">¶</a></p>
+on delayed or replicated data sources.<a href="#section-11.6-1" class="pilcrow">¶</a></p>
 <p id="section-11.6-2">Deployments <span class="bcp14">MUST</span> establish acceptable freshness for claims used in authorization and <span class="bcp14">MUST NOT</span> use
 data known to exceed those limits. If policy requires an API lookup and that lookup fails, the
 relying party <span class="bcp14">MUST NOT</span> silently fall back to older in-band attributes. The source-selection and
@@ -2507,10 +2472,10 @@ Credential.<a href="#section-11.6-2" class="pilcrow">¶</a></p>
       <h2 id="name-privacy-considerations">
 <a href="#section-12" class="section-number selfRef">12. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
       </h2>
-<p id="section-12-1">Asserting an associated human principal per <a href="#principal" class="auto internal xref">Section 4.2</a> can disclose a person's identifier to
-relying parties and their audit systems. Credential issuers and attribute services <span class="bcp14">SHOULD</span> disclose
-such associations only to parties that require them and <span class="bcp14">SHOULD</span> prefer opaque pseudonymous
-identifiers to directly identifying values such as email addresses.<a href="#section-12-1" class="pilcrow">¶</a></p>
+<p id="section-12-1">Attributes that refer to a person, such as an owner or operator, can disclose that person's
+identifier to relying parties and their audit systems. Credential issuers and attribute services
+<span class="bcp14">SHOULD</span> disclose such attributes only to parties that require them and <span class="bcp14">SHOULD</span> prefer opaque
+pseudonymous identifiers to directly identifying values such as email addresses.<a href="#section-12-1" class="pilcrow">¶</a></p>
 <p id="section-12-2">In-band attributes are exposed to each relying party to which the credential is presented. A
 JWT-SVID can be narrowed by audience restriction, and <span>[<a href="#SPIFFE-JWT-SVID" class="cite xref">SPIFFE-JWT-SVID</a>]</span> recommends a single narrowly
 scoped <code>aud</code> value. A WIT has no <code>aud</code> claim, so issuing different WITs does not itself enforce
@@ -2523,8 +2488,7 @@ observe which callers are interested in which workloads. With GET, identifiers a
 request URIs and can be retained in access logs by clients, servers, and intermediaries. Deployments
 <span class="bcp14">SHOULD</span> minimize and protect such logs, including audit records of returned claims. HTTPS protects
 the exchange in transit but does not conceal its contents from its endpoints or TLS-terminating
-intermediaries. The subject-existence protections and <code>no-store</code> requirement in <a href="#attribute-errors" class="auto internal xref">Section 7.5</a>
-limit additional disclosure through errors and caches.<a href="#section-12-3" class="pilcrow">¶</a></p>
+intermediaries.<a href="#section-12-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
@@ -2639,10 +2603,6 @@ established by <span>[<a href="#WELL-KNOWN" class="cite xref">WELL-KNOWN</a>]</s
         <dd>
 <span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">STD 97</span>, <span class="seriesInfo">RFC 9110</span>, <span class="seriesInfo">DOI 10.17487/RFC9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="HTTP-CACHING">[HTTP-CACHING]</dt>
-        <dd>
-<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Caching"</span>, <span class="seriesInfo">STD 98</span>, <span class="seriesInfo">RFC 9111</span>, <span class="seriesInfo">DOI 10.17487/RFC9111</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9111">https://www.rfc-editor.org/rfc/rfc9111</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="JSON">[JSON]</dt>
         <dd>
 <span class="refAuthor">Bray, T., Ed.</span>, <span class="refTitle">"The JavaScript Object Notation (JSON) Data Interchange Format"</span>, <span class="seriesInfo">STD 90</span>, <span class="seriesInfo">RFC 8259</span>, <span class="seriesInfo">DOI 10.17487/RFC8259</span>, <time datetime="2017-12" class="refDate">December 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8259">https://www.rfc-editor.org/rfc/rfc8259</a>&gt;</span>. </dd>
@@ -2749,31 +2709,9 @@ established by <span>[<a href="#WELL-KNOWN" class="cite xref">WELL-KNOWN</a>]</s
 <p id="appendix-A-1">To be resolved with the working group, and removed before publication.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="appendix-A-2">
 <li id="appendix-A-2.1">
-          <p id="appendix-A-2.1.1"><strong>Whether a durable principal association belongs in Workload Attributes
-(<a href="#principal" class="auto internal xref">Section 4.2</a>).</strong> Per-request delegation is separate from Workload Attributes. What remains is
-whether ownership or operational associations with a person, organization, or another workload
-are attributes worth asserting, how to distinguish those relationships, and whether
-they justify new registered claims. Associations with people also require the privacy analysis in
-<a href="#privacy" class="auto internal xref">Section 12</a>.<a href="#appendix-A-2.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-A-2.2">
-          <p id="appendix-A-2.2.1"><strong>Value encoding for <code>groups</code>, <code>roles</code>, and <code>entitlements</code> (<a href="#reuse" class="auto internal xref">Section 4.1</a>).</strong> <span>[<a href="#SCIM-CORE" class="cite xref">SCIM-CORE</a>]</span> defines
-all three as multi-valued complex attributes whose elements carry a <code>value</code> sub-attribute, and
-<span>[<a href="#OAUTH-JWT" class="cite xref">OAUTH-JWT</a>]</span> defers to that encoding without saying whether an array of strings conforms. The
-interim rule in <a href="#reuse" class="auto internal xref">Section 4.1</a> (emit strings, accept objects with a <code>value</code> sub-attribute) departs from
-the object form <span>[<a href="#OAUTH-JWT" class="cite xref">OAUTH-JWT</a>]</span> points to, and is in tension with the requirement in <a href="#reuse" class="auto internal xref">Section 4.1</a> to
-use the same value encodings as the registered claims. It needs either confirming or replacing,
-and the question may be better raised against <span>[<a href="#OAUTH-JWT" class="cite xref">OAUTH-JWT</a>]</span> than answered here.<a href="#appendix-A-2.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-A-2.3">
-          <p id="appendix-A-2.3.1"><strong>Independently signed attribute responses.</strong> The API response is currently protected by the
+          <p id="appendix-A-2.1.1"><strong>Independently signed attribute responses.</strong> The API response is currently protected by the
 authenticated HTTPS exchange. A separately signed object would need rules for issuer trust,
-subject binding, audience, lifetime, replay, and use by parties other than the original caller.<a href="#appendix-A-2.3.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-A-2.4">
-          <p id="appendix-A-2.4.1"><strong>Caching retrieved attributes.</strong> Whether to allow bounded reuse, and how cache lifetimes, caller
-authorization changes, and different disclosed subsets would interact. This version uses
-<code>no-store</code> and does not allow reuse for later authorization decisions (<a href="#attribute-errors" class="auto internal xref">Section 7.5</a>).<a href="#appendix-A-2.4.1" class="pilcrow">¶</a></p>
+subject binding, audience, lifetime, replay, and use by parties other than the original caller.<a href="#appendix-A-2.1.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
 </section>
@@ -2795,6 +2733,23 @@ authorization changes, and different disclosed subsets would interact. This vers
 lifetime of the identifier. This renames the JWT claim (<code>metadata_uri</code> to <code>attributes_uri</code>), the
 well-known URI (<code>workload-metadata</code> to <code>workload-attributes</code>), and the X.509 extension
 (<code>id-pe-sanuri-metadata</code> to <code>id-pe-sanuri-attribute-endpoint</code>). The draft name is unchanged.<a href="#appendix-B.1-1.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-B.1-1.2">
+            <p id="appendix-B.1-1.2.1">The attribute endpoint <span class="bcp14">SHOULD</span> support authenticating the caller using WIMSE identity credentials,
+replacing the requirement to authenticate using WIMSE workload authentication. No authentication
+binding is mandatory.<a href="#appendix-B.1-1.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-B.1-1.3">
+            <p id="appendix-B.1-1.3.1">Settled the value encoding for <code>groups</code>, <code>roles</code>, and <code>entitlements</code> as arrays of strings, and
+removed the corresponding open issue.<a href="#appendix-B.1-1.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-B.1-1.4">
+            <p id="appendix-B.1-1.4.1">Removed the caching requirements for attribute endpoint responses (<code>Cache-Control: no-store</code> and
+the restriction on reusing retrieved attributes), and the open issue on caching.<a href="#appendix-B.1-1.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-B.1-1.5">
+            <p id="appendix-B.1-1.5.1">Narrowed the Associated Principal section to delegation, now titled Delegation, and removed the
+open issue on durable principal associations.<a href="#appendix-B.1-1.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
