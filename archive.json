@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T11:05:56.383961+00:00",
+  "timestamp": "2026-12-15T17:52:51.901297+00:00",
   "repo": "szh/draft-agent-identity-metadata",
   "labels": [
     {
@@ -60,16 +60,24 @@
       "id": "I_kwDOUcQW4c8AAAABgi2aBg",
       "title": "Value encoding for groups, roles, entitlements (Open Issue 2)",
       "url": "https://github.com/szh/draft-agent-identity-metadata/issues/13",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "ogazitt",
       "authorAssociation": "NONE",
       "assignees": [],
       "labels": [],
       "body": "We hit the same question in the AuthZEN Profile for Authorization Claims in JWT Access Tokens, which populates the RFC 9068 `groups`, `roles` and `entitlements` claims from an AuthZEN search, and landed in the same place: an array of strings, each member being the SCIM `value`.\n\nWe treated it as a stated deviation from RFC 9068's SHOULD rather than as conforming, which avoids the tension with \"same value encodings\" in Section 4.1. Text is here: https://openid.github.io/authzen/authzen-oauth-authorization-claims-1_0.html#name-rendering-the-claim\n\nAgree this is better settled against RFC 9068 than in each draft. Happy to work on that with you if you take it to OAuth.\n",
       "createdAt": "2026-11-18T23:39:36Z",
-      "updatedAt": "2026-11-18T23:39:36Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-12-14T14:27:18Z",
+      "closedAt": "2026-12-14T14:27:18Z",
+      "comments": [
+        {
+          "author": "szh",
+          "authorAssociation": "OWNER",
+          "body": "Thanks @ogazitt. We settled this in -01 by just mandating arrays of strings. See 15faa59bce6177434a804bf24bf16947ee489466",
+          "createdAt": "2026-12-14T14:27:18Z",
+          "updatedAt": "2026-12-14T14:27:18Z"
+        }
+      ]
     }
   ],
   "pulls": [
@@ -169,7 +177,7 @@
       "labels": [],
       "body": "",
       "createdAt": "2026-09-17T15:49:43Z",
-      "updatedAt": "2026-10-06T13:26:54Z",
+      "updatedAt": "2026-12-14T14:19:25Z",
       "baseRepository": "szh/draft-agent-identity-metadata",
       "baseRefName": "main",
       "baseRefOid": "1db15d210d5f12cf1e23ad61f559e44c303a476e",
@@ -840,24 +848,26 @@
       "id": "PR_kwDOUcQW4c8AAAABT8vIbw",
       "title": "Cleanup prior to -01 release",
       "url": "https://github.com/szh/draft-agent-identity-metadata/pull/15",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "szh",
       "authorAssociation": "OWNER",
       "assignees": [],
       "labels": [],
       "body": "",
       "createdAt": "2026-12-03T19:44:40Z",
-      "updatedAt": "2026-12-13T08:23:35Z",
+      "updatedAt": "2026-12-14T14:10:29Z",
       "baseRepository": "szh/draft-agent-identity-metadata",
       "baseRefName": "main",
       "baseRefOid": "aa7a55b48a455be5da67b7383deebf0337b74d4a",
       "headRepository": "szh/draft-agent-identity-metadata",
       "headRefName": "cleanup-open-issues",
       "headRefOid": "15faa59bce6177434a804bf24bf16947ee489466",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-14T14:10:26Z",
+      "mergedAt": "2026-12-14T14:10:26Z",
+      "mergedBy": "szh",
+      "mergeCommit": {
+        "oid": "4e8bda224ee808e239c584afac77c363a3ac40cf"
+      },
       "comments": [],
       "reviews": [
         {
